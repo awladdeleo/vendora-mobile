@@ -6,13 +6,25 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/models.dart';
 import '../data/repository.dart';
 
+/// The signed-in customer. The API token lives in the API client; the user is
+/// cached so the app opens signed in, then refreshed from `GET /auth/me`.
 class AuthProvider extends ChangeNotifier {
   final ShopRepository _repo;
   final SharedPreferences _prefs;
 
   AuthProvider(this._repo, this._prefs) {
     final raw = _prefs.getString('user');
-    if (raw != null) user = User.fromJson(jsonDecode(raw));
+    if (raw != null && _repo.hasSession) {
+      user = User.fromJson(jsonDecode(raw));
+    } else {
+      _prefs.remove('user');
+    }
+    // the token was revoked or expired: sign out here too
+    _repo.onSessionExpired = () {
+      if (user == null) return;
+      user = null;
+      _save();
+    };
   }
 
   User? user;
@@ -25,6 +37,17 @@ class AuthProvider extends ChangeNotifier {
       _prefs.setString('user', jsonEncode(user!.toJson()));
     }
     notifyListeners();
+  }
+
+  /// Refreshes the cached profile; quietly ignored when offline.
+  Future<void> refresh() async {
+    if (!_repo.hasSession) return;
+    try {
+      user = await _repo.me();
+      _save();
+    } on ApiException {
+      // offline, or the token expired (handled by onSessionExpired)
+    }
   }
 
   Future<void> login(String email, String password) async {
@@ -49,8 +72,9 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> changePassword(String current, String next) => _repo.changePassword(current, next);
 
-  void logout() {
+  Future<void> logout() async {
     user = null;
     _save();
+    await _repo.logout();
   }
 }

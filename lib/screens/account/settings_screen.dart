@@ -18,28 +18,6 @@ class SettingsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(children: [
-        header('Marketplace mode'),
-        Card(
-          margin: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(children: [
-            SwitchListTile(
-              secondary: const Icon(Icons.storefront_outlined),
-              title: const Text('Multi-vendor marketplace'),
-              subtitle: Text(s.multiVendor
-                  ? 'Stores, seller chat and per-store shipping are shown'
-                  : 'Single store mode: one seller, one shipment'),
-              value: s.multiVendor,
-              onChanged: (v) {
-                s.setMultiVendor(v);
-                context.snack(v ? 'Switched to multi-vendor mode' : 'Switched to single-vendor mode');
-              },
-            ),
-          ]),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-          child: Text('Demo toggle. In production this comes from the backend "multivendor" setting.', style: context.tt.bodySmall),
-        ),
         header('Appearance'),
         Card(
           margin: const EdgeInsets.symmetric(horizontal: 16),

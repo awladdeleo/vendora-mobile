@@ -5,7 +5,6 @@ import '../../core/utils.dart';
 import '../../state/auth_provider.dart';
 import '../../widgets/common.dart';
 import '../pages/static_page_screen.dart';
-import 'login_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -124,8 +123,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ]),
                 const SizedBox(height: 16),
                 AsyncButton(label: 'Create account', onPressed: _submit),
-                const SizedBox(height: 22),
-                const SocialLoginRow(),
                 const SizedBox(height: 16),
                 Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   Text('Already have an account?', style: TextStyle(color: context.cs.onSurfaceVariant)),

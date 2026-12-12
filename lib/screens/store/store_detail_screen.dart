@@ -70,7 +70,7 @@ class StoreDetailScreen extends StatelessWidget {
                           Row(children: [
                             const Icon(Icons.star_rounded, color: AppColors.star, size: 16),
                             Flexible(
-                              child: Text(' ${v.rating}  ·  ${compactNumber(v.followers + (following ? 1 : 0))} followers',
+                              child: Text(' ${v.rating.toStringAsFixed(1)}  ·  ${compactNumber(v.reviewCount)} reviews',
                                   maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
                             ),
                           ]),
@@ -204,12 +204,10 @@ class StoreDetailScreen extends StatelessWidget {
               const SizedBox(height: 12),
               Card(
                 child: Column(children: [
-                  ListTile(leading: const Icon(Icons.location_on_outlined), title: const Text('Location'), trailing: Text(v.location)),
+                  if (v.location.isNotEmpty) ListTile(leading: const Icon(Icons.location_on_outlined), title: const Text('Location'), trailing: Text(v.location)),
                   ListTile(leading: const Icon(Icons.calendar_today_outlined), title: const Text('Joined'), trailing: Text(fmtDate(v.joined))),
                   ListTile(leading: const Icon(Icons.inventory_2_outlined), title: const Text('Products'), trailing: Text('${v.productCount}')),
                   ListTile(leading: const Icon(Icons.reviews_outlined), title: const Text('Reviews'), trailing: Text('${v.reviewCount}')),
-                  ListTile(leading: const Icon(Icons.quickreply_outlined), title: const Text('Response rate'), trailing: Text('${v.responseRate}%')),
-                  ListTile(leading: const Icon(Icons.local_shipping_outlined), title: const Text('Ships in'), trailing: Text(v.shipsIn)),
                 ]),
               ),
             ]),

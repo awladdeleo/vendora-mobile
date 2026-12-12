@@ -47,15 +47,20 @@ class OrderDetailScreen extends StatelessWidget {
     var added = 0;
     for (final it in order.items) {
       final p = cat.product(it.productId);
-      if (p != null && p.inStock && cart.add(p, qty: it.qty.clamp(1, p.stock), options: it.options)) added++;
+      if (p == null || !p.inStock) continue;
+      // order lines name their variation ("Red Large"): find it again
+      final v = p.variations.where((v) => v.name == it.options['Variant']).firstOrNull;
+      final options = v?.values ?? p.defaultOptions;
+      final stock = p.stockFor(options);
+      if (stock > 0 && cart.add(p, qty: it.qty.clamp(1, stock), options: options)) added++;
     }
     context.snack(added == 0 ? 'These items are no longer available' : '$added item(s) added to cart', error: added == 0);
   }
 
   @override
   Widget build(BuildContext context) {
-    context.watch<OrderProvider>(); // rebuild on order changes
-    final o = order;
+    // the provider holds the fresh copy after cancel / payment
+    final o = context.watch<OrderProvider>().orders.where((x) => x.code == order.code).firstOrNull ?? order;
     final c = context.read<CatalogProvider>().c;
     final multi = context.multiVendor;
     final groups = <int, List<OrderItem>>{};

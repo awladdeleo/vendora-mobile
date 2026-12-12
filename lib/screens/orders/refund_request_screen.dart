@@ -19,7 +19,6 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
   final _selected = <OrderItem>{};
   String? _reason;
   final _details = TextEditingController();
-  int _photos = 0;
 
   @override
   void dispose() {
@@ -31,7 +30,7 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
     if (_selected.isEmpty) return context.snack('Select at least one item', error: true);
     if (_reason == null) return context.snack('Choose a reason', error: true);
     if (_details.text.trim().length < 10) return context.snack('Please describe the issue (min. 10 characters)', error: true);
-    final r = await context.read<OrderProvider>().requestRefund(widget.order, _selected.toList(), _reason!, _details.text.trim(), _photos);
+    final r = await context.read<OrderProvider>().requestRefund(widget.order, _selected.toList(), _reason!, _details.text.trim(), 0);
     if (!mounted) return;
     context.snack('Refund request ${r.id} submitted');
     context.pushReplacement(const RefundsScreen());
@@ -39,7 +38,8 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final items = widget.order.items.where((i) => !i.refundRequested).toList();
+    // the server says which items can still be returned (delivered, inside the return window)
+    final items = widget.order.items.where((i) => !i.refundRequested && i.canRefundItem).toList();
     final amount = _selected.fold<double>(0, (s, i) => s + i.total);
     return Scaffold(
       appBar: AppBar(title: const Text('Request refund')),
@@ -71,36 +71,6 @@ class _RefundRequestScreenState extends State<RefundRequestScreen> {
           maxLines: 4,
           decoration: const InputDecoration(labelText: 'Describe the problem', alignLabelWithHint: true),
         ),
-        const SizedBox(height: 14),
-        Text('Photos (optional)', style: context.tt.titleSmall),
-        const SizedBox(height: 8),
-        Wrap(spacing: 10, runSpacing: 10, children: [
-          for (var i = 0; i < _photos; i++)
-            Stack(children: [
-              Container(
-                width: 72,
-                height: 72,
-                decoration: BoxDecoration(color: context.cs.surfaceContainerHighest, borderRadius: BorderRadius.circular(2)),
-                child: const Icon(Icons.image_outlined),
-              ),
-              Positioned(
-                right: 0,
-                top: 0,
-                child: InkWell(onTap: () => setState(() => _photos--), child: const Icon(Icons.cancel, size: 20)),
-              ),
-            ]),
-          if (_photos < 5)
-            InkWell(
-              onTap: () => setState(() => _photos++),
-              borderRadius: BorderRadius.circular(2),
-              child: Container(
-                width: 72,
-                height: 72,
-                decoration: BoxDecoration(border: Border.all(color: context.cs.outline), borderRadius: BorderRadius.circular(2)),
-                child: const Icon(Icons.add_a_photo_outlined),
-              ),
-            ),
-        ]),
         const SizedBox(height: 20),
         Card(
           child: Padding(

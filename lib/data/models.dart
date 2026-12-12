@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 
+import 'json.dart';
+
+// Models built from the Laravel API (/api/v1). Amounts are in the store's
+// base currency; SettingsProvider.money() converts them for display.
+
 // ─── Catalog ──────────────────────────────────────────────────────────────
 
 class Category {
@@ -10,6 +15,7 @@ class Category {
   final Color color;
   final int? parentId;
   String image;
+  String banner;
   int productCount;
   final List<Category> children = [];
 
@@ -21,17 +27,45 @@ class Category {
     required this.color,
     this.parentId,
     this.image = '',
+    this.banner = '',
     this.productCount = 0,
   });
+
+  /// One category from `GET /categories` (children are added by the catalog).
+  factory Category.fromJson(Map<String, dynamic> j) {
+    final parent = asInt(j['parent_id']);
+    return Category(
+      id: asInt(j['id']),
+      name: asString(j['name']),
+      slug: asString(j['slug']),
+      icon: iconForName(asString(j['name'])),
+      color: paletteColor(asInt(j['id'])),
+      parentId: parent == 0 ? null : parent,
+      image: asString(j['image']),
+      banner: asString(j['banner']),
+      productCount: asInt(j['products_count']),
+    );
+  }
 }
 
 class Brand {
   final int id;
   final String name;
+  final String slug;
   final Color color;
+  final String image;
   int productCount;
-  Brand({required this.id, required this.name, required this.color, this.productCount = 0});
+  Brand({required this.id, required this.name, required this.color, this.slug = '', this.image = '', this.productCount = 0});
   String get initials => name.split(' ').take(2).map((w) => w.isEmpty ? '' : w[0]).join().toUpperCase();
+
+  factory Brand.fromJson(Map<String, dynamic> j) => Brand(
+        id: asInt(j['id']),
+        name: asString(j['name']),
+        slug: asString(j['slug']),
+        color: paletteColor(asInt(j['id']) + 3),
+        image: asString(j['image']),
+        productCount: asInt(j['products_count']),
+      );
 }
 
 class Vendor {
@@ -47,6 +81,7 @@ class Vendor {
   final int followers;
   final int responseRate;
   final String shipsIn;
+  final String logo;
   String banner;
   double rating;
   int reviewCount;
@@ -63,28 +98,83 @@ class Vendor {
     required this.joined,
     this.verified = true,
     this.followers = 0,
-    this.responseRate = 95,
-    this.shipsIn = '1-2 days',
+    this.responseRate = 0,
+    this.shipsIn = '',
+    this.logo = '',
     this.banner = '',
     this.rating = 0,
     this.reviewCount = 0,
     this.productCount = 0,
   });
 
-  String get initials => name.split(' ').take(2).map((w) => w[0]).join().toUpperCase();
+  String get initials => name.trim().split(RegExp(r'[\s_]+')).where((w) => w.isNotEmpty).take(2).map((w) => w[0]).join().toUpperCase();
+
+  factory Vendor.fromJson(Map<String, dynamic> j) {
+    final rating = asMap(j['rating']);
+    return Vendor(
+      id: asInt(j['id']),
+      name: asString(j['name']).replaceAll('_', ' '),
+      slug: asString(j['slug']),
+      tagline: asString(j['short_description']),
+      description: plainText(asString(j['description'], asString(j['short_description']))),
+      color: paletteColor(asInt(j['id']) + 5),
+      location: asString(j['location']),
+      joined: asDate(j['joined_at']) ?? DateTime.now(),
+      logo: asString(j['logo']),
+      banner: asString(j['banner']),
+      rating: asDouble(rating['average']),
+      reviewCount: asInt(rating['count']),
+      productCount: asInt(j['products_count']),
+    );
+  }
 }
 
 class OptionValue {
+  final int id;
   final String label;
   final Color? color;
   final double priceDelta;
-  const OptionValue(this.label, {this.color, this.priceDelta = 0});
+  const OptionValue(this.label, {this.id = 0, this.color, this.priceDelta = 0});
 }
 
 class ProductOption {
+  final int id;
   final String name;
   final List<OptionValue> values;
-  const ProductOption(this.name, this.values);
+  const ProductOption(this.name, this.values, {this.id = 0});
+}
+
+/// One buyable combination of a variable product (e.g. Red / XL).
+class ProductVariation {
+  final int id;
+  final String name;
+  final Map<String, String> values; // option name -> value name
+  final double price;
+  final double regularPrice;
+  final int stock;
+  final String thumbnail;
+  final bool isDefault;
+  const ProductVariation({
+    required this.id,
+    required this.name,
+    required this.values,
+    required this.price,
+    required this.regularPrice,
+    required this.stock,
+    this.thumbnail = '',
+    this.isDefault = false,
+  });
+
+  factory ProductVariation.fromJson(Map<String, dynamic> j) => ProductVariation(
+        id: asInt(j['id']),
+        name: asString(j['name']),
+        values: asMap(j['values']).map((k, v) => MapEntry(k, asString(v))),
+        price: asDouble(j['price']),
+        regularPrice: asDouble(j['regular_price']),
+        stock: stockOf(j),
+        thumbnail: asString(j['thumbnail']),
+        isDefault: j['is_default'] == true,
+      );
 }
 
 class WholesaleTier {
@@ -97,27 +187,30 @@ class FlashDeal {
   final int flashSaleId;
   final double discountPercent;
   final DateTime endsAt;
-  final int totalStock;
+  final int totalStock; // 0 = not tracked
   final int sold;
   const FlashDeal({
     required this.flashSaleId,
     required this.discountPercent,
     required this.endsAt,
-    required this.totalStock,
-    required this.sold,
+    this.totalStock = 0,
+    this.sold = 0,
   });
   bool get active => endsAt.isAfter(DateTime.now());
 }
 
 class Product {
   final int id;
+  final String slug;
   final String name;
   final String description;
   final int categoryId; // top level
   final int subCategoryId;
   final int? brandId;
   final int vendorId;
-  final double price;
+  final String vendorName;
+  final double price; // regular price
+  final double currentPrice; // what the shopper pays now (flash / discount applied)
   final double discountPercent;
   final int stock;
   final List<String> tags;
@@ -129,12 +222,19 @@ class Product {
   final String shippingInfo;
   final String returnPolicy;
   final int minOrderQty;
+  final int? maxOrderQty;
   final List<ProductOption> options;
+  final List<ProductVariation> variations;
   final List<WholesaleTier> wholesale;
   final int sold;
   final DateTime createdAt;
   final bool freeShipping;
+  final double shippingCharge;
+  final bool shippingPerItem;
+  final double taxRate;
+  final bool cashOnDelivery;
   final List<Review> reviews;
+  int reviewCount;
   FlashDeal? flash;
   double rating;
 
@@ -165,51 +265,135 @@ class Product {
     required this.freeShipping,
     required this.reviews,
     required this.rating,
+    this.slug = '',
+    this.vendorName = '',
+    double? currentPrice,
+    this.maxOrderQty,
+    this.variations = const [],
+    this.shippingCharge = 0,
+    this.shippingPerItem = false,
+    this.taxRate = 0,
+    this.cashOnDelivery = true,
+    this.reviewCount = 0,
     this.flash,
-  });
+  }) : currentPrice = currentPrice ?? price;
 
-  bool get inStock => stock > 0;
+  /// A product from `GET /products?include=details,reviews`.
+  /// [topCategoryOf] maps a category id to its top-level parent.
+  factory Product.fromJson(Map<String, dynamic> j, {required int Function(int) topCategoryOf, int refundDays = 0}) {
+    final category = asMap(j['category']);
+    final subId = asInt(category['id']);
+    final shipping = asMap(j['shipping']);
+    final flash = asMap(j['flash']);
+    final discount = asDouble(j['discount_percent']);
+    final thumbnail = asString(j['thumbnail']);
+    final images = asList(j['images']).map((e) => asString(e)).where((e) => e.isNotEmpty).toList();
+    final shipDays = asInt(shipping['time']);
+    final free = shipping['free'] == true;
+
+    final options = asList(j['attributes']).map((a) {
+      final attr = asMap(a);
+      final isColor = asString(attr['selector']).toLowerCase().contains('color');
+      return ProductOption(
+        asString(attr['name']),
+        asList(attr['values']).map((v) {
+          final value = asMap(v);
+          return OptionValue(asString(value['name']), id: asInt(value['id']), color: isColor ? hexColor(asString(value['color'])) : null);
+        }).toList(),
+        id: asInt(attr['id']),
+      );
+    }).toList();
+
+    return Product(
+      id: asInt(j['id']),
+      slug: asString(j['slug']),
+      name: asString(j['name']),
+      description: plainText(asString(j['description'], asString(j['short_description']))),
+      categoryId: subId == 0 ? 0 : topCategoryOf(subId),
+      subCategoryId: subId,
+      brandId: asMap(j['brand'])['id'] == null ? null : asInt(asMap(j['brand'])['id']),
+      vendorId: asInt(asMap(j['vendor'])['id']),
+      vendorName: asString(asMap(j['vendor'])['name']),
+      price: asDouble(j['regular_price']),
+      currentPrice: asDouble(j['price']),
+      discountPercent: discount,
+      stock: stockOf(j),
+      tags: const [],
+      images: images.isEmpty ? [thumbnail] : images,
+      thumbnail: thumbnail,
+      sku: asString(j['sku']),
+      specs: parseSpecs(asString(j['specification'])),
+      warranty: '',
+      shippingInfo: [
+        free ? 'Free delivery' : 'Delivery charge applies',
+        if (shipDays > 0) 'ships in $shipDays day${shipDays == 1 ? '' : 's'}',
+      ].join(' · '),
+      returnPolicy: j['refundable'] == true
+          ? (refundDays > 0 ? 'Returns accepted within $refundDays days of delivery' : 'Returns accepted')
+          : 'This item cannot be returned',
+      minOrderQty: asInt(j['min_order'], 1),
+      maxOrderQty: j['max_order'] == null ? null : asInt(j['max_order']),
+      options: options,
+      variations: asList(j['variations']).map((v) => ProductVariation.fromJson(asMap(v))).toList(),
+      wholesale: const [],
+      sold: asInt(j['sold']),
+      createdAt: asDate(j['created_at']) ?? DateTime.now(),
+      freeShipping: free,
+      shippingCharge: asDouble(shipping['charge']),
+      shippingPerItem: shipping['per_item'] == true,
+      taxRate: asDouble(j['tax_rate']),
+      cashOnDelivery: j['cash_on_delivery'] != false,
+      reviews: asList(j['reviews']).map((r) => Review.fromJson(asMap(r))).toList(),
+      reviewCount: asInt(j['reviews_count']),
+      rating: asDouble(j['rating']),
+      flash: flash.isEmpty
+          ? null
+          : FlashDeal(
+              flashSaleId: asInt(flash['flash_sale_id']),
+              discountPercent: discount,
+              endsAt: asDate(flash['ends_at']) ?? DateTime.now(),
+            ),
+    );
+  }
+
+  bool get isVariable => variations.isNotEmpty;
+  bool get inStock => isVariable ? variations.any((v) => v.stock > 0) : stock > 0;
   bool get lowStock => stock > 0 && stock <= 10;
   bool get isNew => DateTime.now().difference(createdAt).inDays <= 30;
   bool get onFlashSale => flash != null && flash!.active;
 
-  /// Total discount currently applied (flash sale overrides regular discount).
-  double get activeDiscount => onFlashSale ? flash!.discountPercent : discountPercent;
+  /// Discount shown on the card (flash sale or the product's own discount).
+  double get activeDiscount => discountPercent;
   bool get hasDiscount => activeDiscount > 0;
 
-  /// Unit price after discounts, option surcharges and wholesale tiers.
-  double unitPrice({Map<String, String> options = const {}, int qty = 1}) {
-    var base = price;
-    for (final o in this.options) {
-      final sel = options[o.name];
-      if (sel == null) continue;
-      for (final v in o.values) {
-        if (v.label == sel) base += v.priceDelta;
-      }
+  /// The variation the chosen options make, if this is a variable product.
+  ProductVariation? variationFor(Map<String, String> options) {
+    if (!isVariable) return null;
+    for (final v in variations) {
+      if (v.values.entries.every((e) => options[e.key] == e.value)) return v;
     }
-    var p = base * (1 - activeDiscount / 100);
-    WholesaleTier? tier;
-    for (final t in wholesale) {
-      if (qty >= t.minQty) tier = t;
-    }
-    if (tier != null) p *= 1 - tier.discountPercent / 100;
-    return p;
+    return null;
   }
 
-  double get salePrice => unitPrice();
+  /// Stock for the chosen options (the variation's own stock).
+  int stockFor(Map<String, String> options) => variationFor(options)?.stock ?? (isVariable ? 0 : stock);
 
-  double originalPrice({Map<String, String> options = const {}}) {
-    var base = price;
-    for (final o in this.options) {
-      final sel = options[o.name];
-      for (final v in o.values) {
-        if (v.label == sel) base += v.priceDelta;
-      }
-    }
-    return base;
+  /// Unit price for the chosen options, as the server prices it.
+  double unitPrice({Map<String, String> options = const {}, int qty = 1}) =>
+      variationFor(options)?.price ?? (isVariable && options.isNotEmpty ? defaultVariation?.price ?? currentPrice : currentPrice);
+
+  double get salePrice => unitPrice(options: defaultOptions);
+
+  double originalPrice({Map<String, String> options = const {}}) => variationFor(options)?.regularPrice ?? price;
+
+  ProductVariation? get defaultVariation =>
+      variations.where((v) => v.isDefault).firstOrNull ?? variations.firstOrNull;
+
+  Map<String, String> get defaultOptions {
+    final v = defaultVariation;
+    if (v != null) return Map.of(v.values);
+    return {for (final o in options) if (o.values.isNotEmpty) o.name: o.values.first.label};
   }
-
-  Map<String, String> get defaultOptions => {for (final o in options) o.name: o.values.first.label};
 }
 
 class Review {
@@ -231,12 +415,25 @@ class Review {
     this.vendorReply,
     this.verifiedPurchase = true,
   });
+
+  factory Review.fromJson(Map<String, dynamic> j) => Review(
+        id: asInt(j['id']),
+        userName: asString(j['author'], 'Customer'),
+        rating: asDouble(j['rating']),
+        comment: asString(j['comment']),
+        date: asDate(j['created_at']) ?? DateTime.now(),
+        images: asList(j['images']).map((e) => asString(e)).toList(),
+        vendorReply: j['seller_reply'] == null || asString(j['seller_reply']).isEmpty ? null : asString(j['seller_reply']),
+        verifiedPurchase: j['verified_purchase'] == true,
+      );
 }
 
 class FlashSale {
   final int id;
   final String title;
+  final String slug;
   final String subtitle;
+  final String banner;
   final DateTime startsAt;
   final DateTime endsAt;
   final List<int> productIds;
@@ -249,9 +446,26 @@ class FlashSale {
     required this.endsAt,
     required this.productIds,
     required this.gradient,
+    this.slug = '',
+    this.banner = '',
   });
   bool get active => DateTime.now().isAfter(startsAt) && DateTime.now().isBefore(endsAt);
   bool get upcoming => DateTime.now().isBefore(startsAt);
+
+  factory FlashSale.fromJson(Map<String, dynamic> j, Gradient gradient) {
+    final ids = asList(j['product_ids']).map((e) => asInt(e)).toList();
+    return FlashSale(
+      id: asInt(j['id']),
+      title: asString(j['title']),
+      slug: asString(j['slug']),
+      subtitle: ids.isEmpty ? 'Limited time deals' : '${ids.length} deals · limited time',
+      banner: asString(j['banner']),
+      startsAt: asDate(j['starts_at']) ?? DateTime.now(),
+      endsAt: asDate(j['ends_at']) ?? DateTime.now(),
+      productIds: ids,
+      gradient: gradient,
+    );
+  }
 }
 
 enum BannerAction { category, flashSale, vendor, search, brand }
@@ -277,15 +491,16 @@ class PromoBanner {
 
 class BlogPost {
   final int id;
+  final String slug;
   final String title;
   final String category;
   final String image;
   final String excerpt;
-  final String content;
+  String content; // loaded when the post is opened
   final String author;
   final DateTime date;
   final int readMinutes;
-  const BlogPost({
+  BlogPost({
     required this.id,
     required this.title,
     required this.category,
@@ -295,13 +510,29 @@ class BlogPost {
     required this.author,
     required this.date,
     required this.readMinutes,
+    this.slug = '',
   });
+
+  factory BlogPost.fromJson(Map<String, dynamic> j) => BlogPost(
+        id: asInt(j['id']),
+        slug: asString(j['slug']),
+        title: asString(j['title']),
+        category: asString(asMap(j['category'])['name'], 'Blog'),
+        image: asString(j['thumbnail'], asString(j['banner'])),
+        excerpt: plainText(asString(j['excerpt'])),
+        content: plainText(asString(j['content'])),
+        author: asString(j['author'], 'Editorial team'),
+        date: asDate(j['published_at']) ?? DateTime.now(),
+        readMinutes: asInt(j['read_minutes'], 1),
+      );
 }
 
 // ─── Commerce ─────────────────────────────────────────────────────────────
 
 enum CouponType { percent, fixed, freeShipping }
 
+/// A coupon the server accepted for the current cart. [value] is the discount
+/// it gives on that cart (type fixed).
 class Coupon {
   final String code;
   final String title;
@@ -331,11 +562,64 @@ class CartItem {
   CartItem({required this.product, required this.qty, required this.options, this.selected = true});
 
   String get key => '${product.id}|${(options.entries.toList()..sort((a, b) => a.key.compareTo(b.key))).map((e) => '${e.key}:${e.value}').join(',')}';
+  ProductVariation? get variation => product.variationFor(options);
   double get unitPrice => product.unitPrice(options: options, qty: qty);
   double get total => unitPrice * qty;
   String get optionsLabel => options.values.join(' · ');
+  int get stock => product.stockFor(options);
+
+  /// What the API needs for this line.
+  Map<String, dynamic> toLine() => {
+        'product_id': product.id,
+        if (variation != null) 'variation_id': variation!.id,
+        'quantity': qty,
+      };
 
   Map<String, dynamic> toJson() => {'id': product.id, 'qty': qty, 'options': options, 'selected': selected};
+}
+
+/// The server's price for the selected cart lines (`POST /cart/quote`).
+class CartQuote {
+  final double subtotal;
+  final double discount;
+  final double tax;
+  final double shipping;
+  final double total;
+  final List<String> problems; // lines the server could not sell
+  final List<PaymentMethod> paymentMethods;
+  final String? couponError;
+  const CartQuote({
+    required this.subtotal,
+    required this.discount,
+    required this.tax,
+    required this.shipping,
+    required this.total,
+    this.problems = const [],
+    this.paymentMethods = const [],
+    this.couponError,
+  });
+
+  factory CartQuote.fromJson(Map<String, dynamic> j) {
+    final t = asMap(j['totals']);
+    const reasons = {
+      'out_of_stock': 'is out of stock',
+      'unavailable': 'is no longer available',
+      'variation_required': 'needs a size / colour',
+    };
+    return CartQuote(
+      subtotal: asDouble(t['subtotal']),
+      discount: asDouble(t['discount']),
+      tax: asDouble(t['tax']),
+      shipping: asDouble(t['shipping']),
+      total: asDouble(t['total']),
+      problems: asList(j['removed']).map((r) {
+        final m = asMap(r);
+        return '${asString(m['name'], 'An item')} ${reasons[m['reason']] ?? 'cannot be ordered'}';
+      }).toList(),
+      paymentMethods: asList(j['payment_methods']).map((p) => PaymentMethod.fromJson(asMap(p))).toList(),
+      couponError: j['coupon_error'] == null ? null : asString(j['coupon_error']),
+    );
+  }
 }
 
 class Address {
@@ -364,6 +648,9 @@ class Address {
 
   String get full => [line1, area, '$city $zip'.trim(), country].where((s) => s.isNotEmpty).join(', ');
 
+  /// The single address line the server keeps.
+  String get addressLine => [line1, area, city].where((s) => s.trim().isNotEmpty).join(', ');
+
   Address copyWith({bool? isDefault}) => Address(
         id: id,
         label: label,
@@ -377,16 +664,30 @@ class Address {
         isDefault: isDefault ?? this.isDefault,
       );
 
-  Map<String, dynamic> toJson() => {
-        'id': id, 'label': label, 'name': name, 'phone': phone, 'line1': line1,
-        'area': area, 'city': city, 'zip': zip, 'country': country, 'isDefault': isDefault,
+  Map<String, dynamic> toApi() => {
+        'title': label,
+        'address': addressLine,
+        'country': country,
+        'postal_code': zip,
+        'phone': phone,
+        'is_default': isDefault,
       };
+
   factory Address.fromJson(Map<String, dynamic> j) => Address(
-        id: j['id'], label: j['label'], name: j['name'], phone: j['phone'], line1: j['line1'],
-        area: j['area'], city: j['city'], zip: j['zip'], country: j['country'], isDefault: j['isDefault'] ?? false,
+        id: asString(j['id']),
+        label: asString(j['title'], 'Address'),
+        name: '',
+        phone: asString(j['phone']),
+        line1: asString(j['address']),
+        area: '',
+        city: '',
+        zip: asString(j['postal_code']),
+        country: asString(j['country']),
+        isDefault: j['is_default'] == true,
       );
 }
 
+/// Delivery is charged per product by the store; there is one delivery method.
 class ShippingMethod {
   final String id;
   final String name;
@@ -396,30 +697,56 @@ class ShippingMethod {
   const ShippingMethod(this.id, this.name, this.eta, this.fee, this.icon);
 
   static const all = [
-    ShippingMethod('standard', 'Standard Delivery', '3-5 business days', 4.99, Icons.local_shipping_outlined),
-    ShippingMethod('express', 'Express Delivery', '1-2 business days', 12.99, Icons.bolt_outlined),
-    ShippingMethod('pickup', 'Store Pickup', 'Ready in 24 hours', 0, Icons.storefront_outlined),
+    ShippingMethod('standard', 'Standard Delivery', 'Delivery charge depends on the items', 0, Icons.local_shipping_outlined),
   ];
 }
 
 class PaymentMethod {
-  final String id;
+  final String id; // the backend code, e.g. "cash on delivery", "bkash"
   final String name;
   final String description;
   final IconData icon;
   final Color color;
-  const PaymentMethod(this.id, this.name, this.description, this.icon, this.color);
+  final String logo;
+  final bool online;
+  const PaymentMethod(this.id, this.name, this.description, this.icon, this.color, {this.logo = '', this.online = true});
 
-  bool get isCod => id == 'cod';
+  static const cashOnDelivery = 'cash on delivery';
+  bool get isCod => id == cashOnDelivery;
 
-  static const all = [
-    PaymentMethod('cod', 'Cash on Delivery', 'Pay when you receive the order', Icons.payments_outlined, Color(0xFF12B76A)),
-    PaymentMethod('card', 'Credit / Debit Card', 'Visa, Mastercard, Amex', Icons.credit_card, Color(0xFF2E90FA)),
-    PaymentMethod('bkash', 'bKash', 'Pay with your bKash wallet', Icons.account_balance_wallet_outlined, Color(0xFFE2136E)),
-    PaymentMethod('nagad', 'Nagad', 'Pay with your Nagad wallet', Icons.account_balance_wallet_outlined, Color(0xFFF7941D)),
-    PaymentMethod('paypal', 'PayPal', 'Fast and secure checkout', Icons.paypal_outlined, Color(0xFF003087)),
-    PaymentMethod('stripe', 'Stripe', 'Apple Pay, Google Pay & cards', Icons.wallet_outlined, Color(0xFF635BFF)),
+  /// Filled from `GET /config` (payment_methods switched on in admin).
+  static List<PaymentMethod> all = const [
+    PaymentMethod(cashOnDelivery, 'Cash On Delivery', 'Pay when you receive the order', Icons.payments_outlined, Color(0xFF12B76A), online: false),
   ];
+
+  factory PaymentMethod.fromJson(Map<String, dynamic> j) {
+    final code = asString(j['code']);
+    final online = j['online'] != false;
+    const looks = <String, (IconData, Color)>{
+      cashOnDelivery: (Icons.payments_outlined, Color(0xFF12B76A)),
+      'bkash': (Icons.account_balance_wallet_outlined, Color(0xFFE2136E)),
+      'nagad': (Icons.account_balance_wallet_outlined, Color(0xFFF7941D)),
+      'paypal': (Icons.paypal_outlined, Color(0xFF003087)),
+      'stripe': (Icons.credit_card, Color(0xFF635BFF)),
+      'sslcommerz': (Icons.credit_card, Color(0xFF2E90FA)),
+      'rozarpay': (Icons.credit_card, Color(0xFF0C2451)),
+    };
+    final look = looks[code] ?? (Icons.credit_card, const Color(0xFF2E90FA));
+    return PaymentMethod(
+      code,
+      asString(j['name'], code),
+      online ? 'Pay securely on the payment page' : 'Pay when you receive the order',
+      look.$1,
+      look.$2,
+      logo: asString(j['logo']),
+      online: online,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) => other is PaymentMethod && other.id == id;
+  @override
+  int get hashCode => id.hashCode;
 }
 
 /// Mirrors `Order::ORDER_STATUS_*` constants on the backend.
@@ -439,9 +766,15 @@ enum OrderStatus {
 
   static const flow = [pending, confirmed, readyToShip, shipped, delivered];
   bool get isTerminal => this == cancelled || this == returned;
+
+  static OrderStatus fromLabel(String s) {
+    if (s == 'Cancel Shipment') return confirmed;
+    return OrderStatus.values.firstWhere((e) => e.label.toLowerCase() == s.toLowerCase(), orElse: () => pending);
+  }
 }
 
 class OrderItem {
+  final String key;
   final int productId;
   final String name;
   final String image;
@@ -449,8 +782,11 @@ class OrderItem {
   final int qty;
   final Map<String, String> options;
   final int vendorId;
+  final String status;
   bool reviewed;
   bool refundRequested;
+  final bool canReviewItem;
+  final bool canRefundItem;
   OrderItem({
     required this.productId,
     required this.name,
@@ -459,10 +795,33 @@ class OrderItem {
     required this.qty,
     required this.options,
     required this.vendorId,
+    this.key = '',
+    this.status = '',
     this.reviewed = false,
     this.refundRequested = false,
+    this.canReviewItem = false,
+    this.canRefundItem = false,
   });
   double get total => price * qty;
+
+  factory OrderItem.fromJson(Map<String, dynamic> j) {
+    final variation = asString(j['variation_name']);
+    return OrderItem(
+      key: asString(j['key']),
+      productId: asInt(j['product_id']),
+      name: asString(j['name']),
+      image: asString(j['thumbnail']),
+      price: asDouble(j['price']),
+      qty: asInt(j['quantity'], 1),
+      options: variation.isEmpty ? const {} : {'Variant': variation},
+      vendorId: asInt(j['vendor_id']),
+      status: asString(j['status']),
+      reviewed: j['reviewed'] == true,
+      refundRequested: j['refund'] != null,
+      canReviewItem: j['can_review'] == true,
+      canRefundItem: j['can_refund'] == true,
+    );
+  }
 }
 
 class OrderHistory {
@@ -472,8 +831,21 @@ class OrderHistory {
   const OrderHistory(this.status, this.date, this.note);
 }
 
+/// The step an order-history entry ("Order Placed", "Shipped"…) belongs to.
+OrderStatus historyStatus(String action, OrderStatus current) {
+  final a = action.toLowerCase();
+  if (a.contains('cancel')) return OrderStatus.cancelled;
+  if (a.contains('return') || a.contains('refund')) return OrderStatus.returned;
+  if (a.contains('deliver')) return OrderStatus.delivered;
+  if (a.contains('ship')) return a.contains('ready') ? OrderStatus.readyToShip : OrderStatus.shipped;
+  if (a.contains('ready') || a.contains('pack')) return OrderStatus.readyToShip;
+  if (a.contains('confirm') || a.contains('paid') || a.contains('payment')) return OrderStatus.confirmed;
+  return OrderStatus.pending;
+}
+
 class Order {
   final String code;
+  final String batch;
   final DateTime date;
   OrderStatus status;
   final List<OrderItem> items;
@@ -485,10 +857,15 @@ class Order {
   final double shipping;
   final double discount;
   final double tax;
+  final double grandTotal;
   final String? couponCode;
   final String note;
   final String? trackingNumber;
   final List<OrderHistory> history;
+  final bool cancellable;
+  final String vendorName;
+  final int vendorId;
+  String? paymentUrl; // online payment page, right after checkout
 
   Order({
     required this.code,
@@ -504,16 +881,66 @@ class Order {
     required this.discount,
     required this.tax,
     required this.history,
+    this.batch = '',
+    double? grandTotal,
     this.couponCode,
     this.note = '',
     this.trackingNumber,
-  });
+    this.cancellable = false,
+    this.vendorName = '',
+    this.vendorId = 0,
+    this.paymentUrl,
+  }) : grandTotal = grandTotal ?? subtotal + shipping + tax - discount;
 
-  double get total => subtotal + shipping + tax - discount;
+  double get total => grandTotal;
   int get itemCount => items.fold(0, (s, i) => s + i.qty);
-  bool get canCancel => status == OrderStatus.pending || status == OrderStatus.confirmed;
-  bool get canRefund => status == OrderStatus.delivered && items.any((i) => !i.refundRequested);
-  bool get canReview => status == OrderStatus.delivered && items.any((i) => !i.reviewed);
+  bool get canCancel => cancellable;
+  bool get canRefund => status == OrderStatus.delivered && items.any((i) => i.canRefundItem);
+  bool get canReview => status == OrderStatus.delivered && items.any((i) => i.canReviewItem);
+
+  factory Order.fromJson(Map<String, dynamic> j) {
+    final totals = asMap(j['totals']);
+    final status = OrderStatus.fromLabel(asString(j['status']));
+    final shipment = asMap(j['shipment']);
+    final methodCode = asString(j['payment_method']);
+    final known = PaymentMethod.all.where((m) => m.id == methodCode).firstOrNull;
+    final history = asList(j['history']).map((h) {
+      final m = asMap(h);
+      final action = asString(m['action']);
+      return OrderHistory(historyStatus(action, status), asDate(m['date']) ?? DateTime.now(),
+          [action, plainText(asString(m['description']))].where((s) => s.isNotEmpty).join(' — '));
+    }).toList();
+    final date = asDate(j['date']) ?? DateTime.now();
+
+    return Order(
+      code: asString(j['key']),
+      batch: asString(j['batch']),
+      date: date,
+      status: status,
+      items: asList(j['items']).map((i) => OrderItem.fromJson(asMap(i))).toList(),
+      address: j['address'] == null
+          ? const Address(id: '', label: 'Delivery', name: '', phone: '', line1: '', area: '', city: '', zip: '', country: '')
+          : Address.fromJson(asMap(j['address'])),
+      payment: known ??
+          PaymentMethod(methodCode, asString(j['payment_method_title'], methodCode),
+              methodCode == PaymentMethod.cashOnDelivery ? 'Pay when you receive the order' : 'Online payment',
+              Icons.payments_outlined, const Color(0xFF2E90FA), online: methodCode != PaymentMethod.cashOnDelivery),
+      paid: asString(j['payment_status']).toLowerCase() == 'paid',
+      shippingMethod: ShippingMethod.all.first,
+      subtotal: asDouble(totals['items']),
+      shipping: asDouble(totals['shipping']),
+      discount: asDouble(totals['discount']),
+      tax: asDouble(totals['tax']),
+      grandTotal: asDouble(totals['total']),
+      couponCode: j['coupon_code'] == null ? null : asString(j['coupon_code']),
+      note: asString(j['note']),
+      trackingNumber: shipment['tracking_id'] == null ? null : asString(shipment['tracking_id']),
+      history: history.isEmpty ? [OrderHistory(OrderStatus.pending, date, 'Order placed')] : history,
+      cancellable: j['can_cancel'] == true,
+      vendorName: asString(asMap(j['vendor'])['name']),
+      vendorId: asInt(asMap(j['vendor'])['id']),
+    );
+  }
 }
 
 /// Mirrors `Refund::REFUND_STATUS_*`.
@@ -526,6 +953,9 @@ enum RefundStatus {
   final String label;
   final Color color;
   const RefundStatus(this.label, this.color);
+
+  static RefundStatus fromLabel(String s) =>
+      RefundStatus.values.firstWhere((e) => e.label.toLowerCase() == s.toLowerCase(), orElse: () => pending);
 }
 
 class RefundRequest {
@@ -549,6 +979,37 @@ class RefundRequest {
     required this.status,
     this.photoCount = 0,
   });
+
+  factory RefundRequest.fromJson(Map<String, dynamic> j) {
+    final item = asMap(j['item']);
+    final reason = asString(j['reason']);
+    final parts = reason.split('\n');
+    return RefundRequest(
+      id: asString(j['id']),
+      orderCode: asString(j['order_key']),
+      items: item.isEmpty
+          ? const []
+          : [
+              OrderItem(
+                key: asString(item['key']),
+                productId: 0,
+                name: asString(item['name']),
+                image: asString(item['thumbnail']),
+                price: asDouble(item['price']),
+                qty: asInt(item['quantity'], 1),
+                options: asString(item['variation_name']).isEmpty ? const {} : {'Variant': asString(item['variation_name'])},
+                vendorId: 0,
+                refundRequested: true,
+              ),
+            ],
+      reason: parts.first,
+      details: parts.skip(1).join('\n').trim(),
+      amount: j['amount'] == null ? asDouble(item['total']) : asDouble(j['amount']),
+      date: asDate(j['created_at']) ?? DateTime.now(),
+      status: RefundStatus.fromLabel(asString(j['status'])),
+      photoCount: asInt(j['photos_count']),
+    );
+  }
 }
 
 // ─── Account ──────────────────────────────────────────────────────────────
@@ -560,7 +1021,8 @@ class User {
   final String phone;
   final String? gender;
   final DateTime? birthday;
-  const User({required this.id, required this.name, required this.email, required this.phone, this.gender, this.birthday});
+  final String avatar;
+  const User({required this.id, required this.name, required this.email, required this.phone, this.gender, this.birthday, this.avatar = ''});
 
   String get initials => name.trim().split(RegExp(r'\s+')).take(2).map((w) => w.isEmpty ? '' : w[0]).join().toUpperCase();
   String get firstName => name.trim().split(' ').first;
@@ -572,28 +1034,52 @@ class User {
         phone: phone ?? this.phone,
         gender: gender ?? this.gender,
         birthday: birthday ?? this.birthday,
+        avatar: avatar,
       );
 
   Map<String, dynamic> toJson() => {
         'id': id, 'name': name, 'email': email, 'phone': phone, 'gender': gender,
-        'birthday': birthday?.toIso8601String(),
+        'birthday': birthday?.toIso8601String(), 'avatar': avatar,
       };
   factory User.fromJson(Map<String, dynamic> j) => User(
-        id: j['id'], name: j['name'], email: j['email'], phone: j['phone'] ?? '', gender: j['gender'],
-        birthday: j['birthday'] == null ? null : DateTime.tryParse(j['birthday']),
+        id: asInt(j['id']),
+        name: asString(j['name']),
+        email: asString(j['email']),
+        phone: asString(j['phone']),
+        gender: j['gender'] == null || asString(j['gender']).isEmpty ? null : asString(j['gender']),
+        birthday: asDate(j['birthday'] ?? j['date_of_birth']),
+        avatar: asString(j['avatar']),
       );
 }
 
 enum NotificationType { order, promo, system, message }
 
 class AppNotification {
-  final int id;
+  final String id;
   final String title;
   final String body;
   final DateTime date;
   final NotificationType type;
   bool read;
   AppNotification({required this.id, required this.title, required this.body, required this.date, required this.type, this.read = false});
+
+  factory AppNotification.fromJson(Map<String, dynamic> j) {
+    final type = asString(j['type']).toLowerCase();
+    return AppNotification(
+      id: asString(j['id']),
+      title: asString(j['title'], 'Notification'),
+      body: asString(j['body']),
+      date: asDate(j['created_at']) ?? DateTime.now(),
+      type: type.contains('order') || type.contains('refund') || type.contains('shipment')
+          ? NotificationType.order
+          : type.contains('message') || type.contains('conversation') || type.contains('ticket')
+              ? NotificationType.message
+              : type.contains('promo') || type.contains('sale') || type.contains('coupon')
+                  ? NotificationType.promo
+                  : NotificationType.system,
+      read: j['read'] == true,
+    );
+  }
 }
 
 enum TicketStatus { open, answered, closed }
@@ -604,10 +1090,18 @@ class TicketMessage {
   final String text;
   final DateTime date;
   const TicketMessage({required this.fromStaff, required this.author, required this.text, required this.date});
+
+  factory TicketMessage.fromJson(Map<String, dynamic> j) => TicketMessage(
+        fromStaff: j['from_staff'] == true,
+        author: asString(j['author'], j['from_staff'] == true ? 'Support' : 'You'),
+        text: asString(j['message']),
+        date: asDate(j['created_at']) ?? DateTime.now(),
+      );
 }
 
 class SupportTicket {
-  final String id;
+  final String id; // ticket key
+  final String number;
   final String subject;
   final String category;
   final String priority;
@@ -623,8 +1117,30 @@ class SupportTicket {
     required this.createdAt,
     required this.status,
     required this.messages,
+    this.number = '',
     this.orderCode,
   });
+
+  static TicketStatus statusOf(String s) => switch (s) {
+        'closed' => TicketStatus.closed,
+        'answered' => TicketStatus.answered,
+        _ => TicketStatus.open,
+      };
+
+  factory SupportTicket.fromJson(Map<String, dynamic> j) {
+    final messages = asList(j['messages']).map((m) => TicketMessage.fromJson(asMap(m))).toList();
+    if (messages.isEmpty && j['last_message'] != null) messages.add(TicketMessage.fromJson(asMap(j['last_message'])));
+    return SupportTicket(
+      id: asString(j['key']),
+      number: asString(j['number']),
+      subject: asString(j['subject']),
+      category: asString(j['category_label'], asString(j['category'])),
+      priority: asString(j['priority_label'], asString(j['priority'])),
+      createdAt: asDate(j['created_at']) ?? DateTime.now(),
+      status: statusOf(asString(j['status'])),
+      messages: messages,
+    );
+  }
 }
 
 class ChatMessage {
@@ -633,13 +1149,32 @@ class ChatMessage {
   final DateTime date;
   final int? productId;
   const ChatMessage({required this.fromMe, required this.text, required this.date, this.productId});
+
+  factory ChatMessage.fromJson(Map<String, dynamic> j) => ChatMessage(
+        fromMe: j['from_me'] == true,
+        text: asString(j['message']),
+        date: asDate(j['created_at']) ?? DateTime.now(),
+      );
 }
 
 class Conversation {
-  final String id;
+  final String id; // conversation key
   final int vendorId;
+  final String vendorName;
   final List<ChatMessage> messages;
   int unread;
-  Conversation({required this.id, required this.vendorId, required this.messages, this.unread = 0});
+  Conversation({required this.id, required this.vendorId, required this.messages, this.vendorName = '', this.unread = 0});
   ChatMessage? get last => messages.isEmpty ? null : messages.last;
+
+  factory Conversation.fromJson(Map<String, dynamic> j) {
+    final messages = asList(j['messages']).map((m) => ChatMessage.fromJson(asMap(m))).toList();
+    if (messages.isEmpty && j['last_message'] != null) messages.add(ChatMessage.fromJson(asMap(j['last_message'])));
+    return Conversation(
+      id: asString(j['key']),
+      vendorId: asInt(asMap(j['vendor'])['id']),
+      vendorName: asString(asMap(j['vendor'])['name']),
+      messages: messages,
+      unread: asInt(j['unread_count']),
+    );
+  }
 }

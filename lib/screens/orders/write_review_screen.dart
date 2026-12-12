@@ -19,7 +19,6 @@ class WriteReviewScreen extends StatefulWidget {
 class _WriteReviewScreenState extends State<WriteReviewScreen> {
   double _rating = 5;
   final _ctrl = TextEditingController();
-  int _photos = 0;
   bool _anonymous = false;
   static const _labels = ['Terrible', 'Bad', 'Okay', 'Good', 'Excellent'];
   static const _quick = ['Great quality', 'Fast delivery', 'Value for money', 'As described', 'Well packed'];
@@ -33,7 +32,7 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
   Future<void> _submit() async {
     if (_ctrl.text.trim().length < 5) return context.snack('Please write a few words about the product', error: true);
     final name = _anonymous ? 'Anonymous' : (context.read<AuthProvider>().user?.name ?? 'Customer');
-    await context.read<OrderProvider>().review(widget.order, widget.item, _rating, _ctrl.text.trim(), _photos, name);
+    await context.read<OrderProvider>().review(widget.order, widget.item, _rating, _ctrl.text.trim(), 0, name);
     if (!mounted) return;
     context.snack('Thanks! Your review has been posted.');
     context.pop();
@@ -80,15 +79,6 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
           maxLines: 5,
           maxLength: 500,
           decoration: const InputDecoration(hintText: 'Share your experience with this product…'),
-        ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 42)),
-            onPressed: _photos < 5 ? () => setState(() => _photos++) : null,
-            icon: const Icon(Icons.add_a_photo_outlined, size: 18),
-            label: Text(_photos == 0 ? 'Add photos' : '$_photos photo(s)'),
-          ),
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,

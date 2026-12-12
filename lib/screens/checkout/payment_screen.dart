@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme.dart';
 import '../../core/utils.dart';
 import '../../data/models.dart';
+import '../../data/repository.dart';
 import '../../state/order_provider.dart';
 import '../../widgets/common.dart';
 import '../orders/order_detail_screen.dart';
 import 'order_success_screen.dart';
 
-/// Simulated payment gateway step for online payment methods.
-/// Replace with the real gateway SDK / web checkout (SSLCommerz, Stripe, bKash…)
-/// using the backend `payment.php` routes.
+/// Online payment. The store's gateway (SSLCommerz, bKash, PayPal…) runs on
+/// the website: the app opens the signed payment link from the API in the
+/// browser, then asks `GET /checkout/{batch}` whether the payment went through.
 class PaymentScreen extends StatefulWidget {
   final Order order;
   const PaymentScreen({super.key, required this.order});
@@ -20,39 +21,95 @@ class PaymentScreen extends StatefulWidget {
   State<PaymentScreen> createState() => _PaymentScreenState();
 }
 
-class _PaymentScreenState extends State<PaymentScreen> {
-  final _form = GlobalKey<FormState>();
-  final _card = TextEditingController();
-  final _exp = TextEditingController();
-  final _cvc = TextEditingController();
-  final _name = TextEditingController();
-  final _wallet = TextEditingController();
-  final _pin = TextEditingController();
-
+class _PaymentScreenState extends State<PaymentScreen> with WidgetsBindingObserver {
   Order get o => widget.order;
-  bool get _isCard => o.payment.id == 'card' || o.payment.id == 'stripe';
-  bool get _isWallet => o.payment.id == 'bkash' || o.payment.id == 'nagad';
+  bool _opened = false;
+  bool _checking = false;
+  String? _message;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
 
   @override
   void dispose() {
-    for (final c in [_card, _exp, _cvc, _name, _wallet, _pin]) {
-      c.dispose();
-    }
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
+  /// Back from the browser: see whether the payment went through.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _opened && !_checking) _check(quiet: true);
+  }
+
   Future<void> _pay() async {
-    if (!_form.currentState!.validate()) return;
-    await context.read<OrderProvider>().pay(o);
-    if (!mounted) return;
-    context.pushReplacement(OrderSuccessScreen(order: o));
+    setState(() => _message = null);
+    try {
+      var url = o.paymentUrl;
+      if (url == null) {
+        // the link expires: ask for a fresh one
+        final s = await context.read<OrderProvider>().paymentStatus(o);
+        if (s.state == PaymentState.paid) return _done();
+        url = s.paymentUrl;
+      }
+      if (url == null) {
+        if (mounted) setState(() => _message = 'This order can no longer be paid online.');
+        return;
+      }
+      o.paymentUrl = null; // single use
+      final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+      if (!mounted) return;
+      setState(() {
+        _opened = ok;
+        if (!ok) _message = 'Could not open the payment page.';
+      });
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _message = e.message);
+    }
+  }
+
+  Future<void> _check({bool quiet = false}) async {
+    if (o.batch.isEmpty) return;
+    setState(() {
+      _checking = true;
+      _message = null;
+    });
+    try {
+      final s = await context.read<OrderProvider>().paymentStatus(o);
+      if (!mounted) return;
+      switch (s.state) {
+        case PaymentState.paid:
+          return _done();
+        case PaymentState.failed:
+          _message = 'The payment was not completed. You can try again.';
+        case PaymentState.awaitingPayment:
+          if (!quiet) _message = 'We haven\'t received the payment yet. If you just paid, wait a moment and check again.';
+        case PaymentState.cashOnDelivery:
+          _message = 'This order is cash on delivery.';
+      }
+    } on ApiException catch (e) {
+      _message = e.message;
+    }
+    if (mounted) setState(() => _checking = false);
+  }
+
+  void _done() {
+    o.paid = true;
+    if (mounted) context.pushReplacement(OrderSuccessScreen(order: o));
   }
 
   Future<void> _payLater() async {
     if (await confirmDialog(context,
             title: 'Pay later?', message: 'Your order is saved as unpaid. You can pay from the order details page.', confirm: 'Pay later') &&
         mounted) {
-      context.pushReplacement(OrderDetailScreen(order: o));
+      if (o.code.contains(', ')) {
+        Navigator.of(context).popUntil((r) => r.isFirst);
+      } else {
+        context.pushReplacement(OrderDetailScreen(order: o));
+      }
     }
   }
 
@@ -67,120 +124,59 @@ class _PaymentScreenState extends State<PaymentScreen> {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
-          child: Form(
-            key: _form,
-            child: ListView(padding: const EdgeInsets.all(20), children: [
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: [m.color, Color.lerp(m.color, Colors.black, 0.35)!]),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    Icon(m.icon, color: Colors.white, size: 28),
-                    const SizedBox(width: 10),
-                    Expanded(child: Text(m.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 17))),
-                    const Icon(Icons.lock, color: Colors.white70, size: 18),
-                  ]),
-                  const SizedBox(height: 22),
-                  Text('Amount to pay', style: TextStyle(color: Colors.white.withValues(alpha: 0.8))),
-                  Text(context.money(o.total), style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w900)),
-                  const SizedBox(height: 6),
-                  Text('Order ${o.code}', style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 12)),
-                ]),
+          child: ListView(padding: const EdgeInsets.all(20), children: [
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(colors: [m.color, Color.lerp(m.color, Colors.black, 0.35)!]),
+                borderRadius: BorderRadius.circular(4),
               ),
-              const SizedBox(height: 24),
-              if (_isCard) ...[
-                TextFormField(
-                  controller: _card,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(16), _CardFormatter()],
-                  decoration: const InputDecoration(labelText: 'Card number', hintText: '4242 4242 4242 4242', prefixIcon: Icon(Icons.credit_card)),
-                  validator: (v) => (v ?? '').replaceAll(' ', '').length < 15 ? 'Enter a valid card number' : null,
-                ),
-                const SizedBox(height: 14),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Expanded(
-                    child: TextFormField(
-                      controller: _exp,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Expiry', hintText: 'MM/YY'),
-                      validator: (v) => RegExp(r'^\d{2}/\d{2}$').hasMatch(v ?? '') ? null : 'MM/YY',
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: TextFormField(
-                      controller: _cvc,
-                      keyboardType: TextInputType.number,
-                      obscureText: true,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(4)],
-                      decoration: const InputDecoration(labelText: 'CVC'),
-                      validator: (v) => (v ?? '').length < 3 ? 'Invalid' : null,
-                    ),
-                  ),
+                  Icon(m.icon, color: Colors.white, size: 28),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(m.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 17))),
+                  const Icon(Icons.lock, color: Colors.white70, size: 18),
                 ]),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: _name,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(labelText: 'Name on card'),
-                  validator: (v) => validateRequired(v, 'Name'),
-                ),
-              ] else if (_isWallet) ...[
-                TextFormField(
-                  controller: _wallet,
-                  keyboardType: TextInputType.phone,
-                  decoration: InputDecoration(labelText: '${m.name} account number', hintText: '01XXXXXXXXX', prefixIcon: const Icon(Icons.phone_android)),
-                  validator: validatePhone,
-                ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: _pin,
-                  keyboardType: TextInputType.number,
-                  obscureText: true,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(5)],
-                  decoration: const InputDecoration(labelText: 'PIN', prefixIcon: Icon(Icons.pin_outlined)),
-                  validator: (v) => (v ?? '').length < 4 ? 'Enter your PIN' : null,
-                ),
-              ] else
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(color: context.cs.surfaceContainerHigh, borderRadius: BorderRadius.circular(2)),
-                  child: Text('You will be redirected to ${m.name} to complete the payment securely.', textAlign: TextAlign.center),
-                ),
-              const SizedBox(height: 10),
-              Text('Demo gateway — no real payment is made. Enter any valid-looking details.',
-                  textAlign: TextAlign.center, style: context.tt.bodySmall),
-              const SizedBox(height: 22),
-              AsyncButton(label: 'Pay ${context.money(o.total)}', icon: Icons.lock_outline, onPressed: _pay, color: m.color),
-              const SizedBox(height: 10),
-              TextButton(onPressed: _payLater, child: const Text('Pay later')),
-              const SizedBox(height: 16),
-              const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(Icons.verified_user_outlined, size: 16, color: AppColors.success),
-                SizedBox(width: 6),
-                Flexible(child: Text('PCI-DSS compliant · 3-D Secure', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12))),
+                const SizedBox(height: 22),
+                Text('Amount to pay', style: TextStyle(color: Colors.white.withValues(alpha: 0.8))),
+                Text(context.money(o.total), style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 6),
+                Text('Order ${o.code}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 12)),
               ]),
+            ),
+            const SizedBox(height: 24),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(color: context.cs.surfaceContainerHigh, borderRadius: BorderRadius.circular(4)),
+              child: Text(
+                _opened
+                    ? 'Finish the payment in your browser, then come back here. We check the result automatically.'
+                    : 'You will be taken to the secure ${m.name} payment page to complete the payment.',
+                textAlign: TextAlign.center,
+              ),
+            ),
+            if (_message != null) ...[
+              const SizedBox(height: 14),
+              Text(_message!, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.danger)),
+            ],
+            const SizedBox(height: 22),
+            AsyncButton(label: _opened ? 'Open payment page again' : 'Pay ${context.money(o.total)}', icon: Icons.open_in_new, onPressed: _pay, color: m.color),
+            if (_opened) ...[
+              const SizedBox(height: 10),
+              AsyncButton(label: _checking ? 'Checking…' : 'I have paid', outlined: true, icon: Icons.refresh, onPressed: _checking ? null : () => _check()),
+            ],
+            const SizedBox(height: 10),
+            TextButton(onPressed: _payLater, child: const Text('Pay later')),
+            const SizedBox(height: 16),
+            const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(Icons.verified_user_outlined, size: 16, color: AppColors.success),
+              SizedBox(width: 6),
+              Flexible(child: Text('Payment is handled by the gateway; the app never sees your card or PIN.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12))),
             ]),
-          ),
+          ]),
         ),
       ),
     );
-  }
-}
-
-class _CardFormatter extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
-    final digits = newValue.text.replaceAll(' ', '');
-    final b = StringBuffer();
-    for (var i = 0; i < digits.length; i++) {
-      if (i > 0 && i % 4 == 0) b.write(' ');
-      b.write(digits[i]);
-    }
-    final s = b.toString();
-    return TextEditingValue(text: s, selection: TextSelection.collapsed(offset: s.length));
   }
 }

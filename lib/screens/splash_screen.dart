@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../core/config.dart';
 import '../core/theme.dart';
+import '../state/auth_provider.dart';
 import '../state/cart_provider.dart';
 import '../state/catalog_provider.dart';
 import '../state/settings_provider.dart';
@@ -31,13 +32,16 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   Future<void> _start() async {
     setState(() => _error = null);
     final catalog = context.read<CatalogProvider>();
-    await Future.wait([catalog.load(), Future.delayed(const Duration(milliseconds: 1500))]);
+    await Future.wait([catalog.load(), Future.delayed(const Duration(milliseconds: 900))]);
     if (!mounted) return;
     if (catalog.error != null) {
       setState(() => _error = catalog.error);
       return;
     }
+    // vendor mode, currencies, languages and payment methods come from the store
+    context.read<SettingsProvider>().applyConfig(catalog.store);
     context.read<CartProvider>().restore(catalog.c);
+    context.read<AuthProvider>().refresh();
     final seen = context.read<SettingsProvider>().onboardingSeen;
     Navigator.of(context).pushReplacement(PageRouteBuilder(
       transitionDuration: const Duration(milliseconds: 500),
@@ -76,7 +80,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
               const SizedBox(width: 26, height: 26, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5))
             else
               Column(children: [
-                Text('Could not load the store.\n$_error', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)),
+                Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)),
                 const SizedBox(height: 12),
                 OutlinedButton(
                   style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white)),

@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/utils.dart';
 import '../../state/account_provider.dart';
-import '../../state/auth_provider.dart';
+import '../../state/catalog_provider.dart';
 import '../../state/order_provider.dart';
 import '../../widgets/common.dart';
 import 'ticket_detail_screen.dart';
@@ -18,14 +18,29 @@ class TicketCreateScreen extends StatefulWidget {
 }
 
 class _TicketCreateScreenState extends State<TicketCreateScreen> {
-  static const _categories = ['Order', 'Payment', 'Product', 'Shipping', 'Account', 'Other'];
   final _form = GlobalKey<FormState>();
   late final _subject = TextEditingController(text: widget.initialSubject);
   final _message = TextEditingController();
-  late String _category = widget.initialCategory ?? 'Order';
-  String _priority = 'Medium';
+  // key -> label, from the store (GET /config: support.categories / priorities)
+  late final Map<String, String> _categories = _options(context.read<CatalogProvider>().store.ticketCategories,
+      const {'order': 'Order Issue', 'payment': 'Payment Problem', 'product': 'Product Inquiry', 'shipping': 'Shipping & Delivery', 'refund': 'Refund Request', 'account': 'Account & Profile', 'other': 'Other'});
+  late final Map<String, String> _priorities = _options(context.read<CatalogProvider>().store.ticketPriorities,
+      const {'low': 'Low', 'medium': 'Medium', 'high': 'High', 'urgent': 'Urgent'});
+  late String _category = _pick(_categories, widget.initialCategory);
+  late String _priority = _pick(_priorities, 'medium');
   late String? _order = widget.orderCode;
-  int _attachments = 0;
+
+  static Map<String, String> _options(Map<String, String> fromStore, Map<String, String> fallback) =>
+      fromStore.isEmpty ? fallback : fromStore;
+
+  /// Matches a key or a label ("Payment" -> payment); else the first option.
+  static String _pick(Map<String, String> options, String? wanted) {
+    final w = (wanted ?? '').toLowerCase();
+    for (final e in options.entries) {
+      if (e.key == w || e.value.toLowerCase().startsWith(w) && w.isNotEmpty) return e.key;
+    }
+    return options.keys.first;
+  }
 
   @override
   void initState() {
@@ -48,10 +63,9 @@ class _TicketCreateScreenState extends State<TicketCreateScreen> {
           priority: _priority,
           orderCode: _order,
           message: _message.text.trim(),
-          author: context.read<AuthProvider>().user?.name ?? 'You',
         );
     if (!mounted) return;
-    context.snack('Ticket ${t.id} created. We usually reply within a few hours.');
+    context.snack('Ticket ${t.number.isEmpty ? t.id : t.number} created. We usually reply within a few hours.');
     context.pushReplacement(TicketDetailScreen(ticket: t));
   }
 
@@ -78,7 +92,7 @@ class _TicketCreateScreenState extends State<TicketCreateScreen> {
                     isExpanded: true,
                     initialValue: _category,
                     decoration: const InputDecoration(labelText: 'Category'),
-                    items: [for (final c in _categories) DropdownMenuItem(value: c, child: Text(c))],
+                    items: [for (final c in _categories.entries) DropdownMenuItem(value: c.key, child: Text(c.value, overflow: TextOverflow.ellipsis))],
                     onChanged: (v) => setState(() => _category = v!),
                   ),
                 ),
@@ -88,7 +102,7 @@ class _TicketCreateScreenState extends State<TicketCreateScreen> {
                     isExpanded: true,
                     initialValue: _priority,
                     decoration: const InputDecoration(labelText: 'Priority'),
-                    items: [for (final p in ['Low', 'Medium', 'High']) DropdownMenuItem(value: p, child: Text(p))],
+                    items: [for (final p in _priorities.entries) DropdownMenuItem(value: p.key, child: Text(p.value))],
                     onChanged: (v) => setState(() => _priority = v!),
                   ),
                 ),
@@ -110,12 +124,6 @@ class _TicketCreateScreenState extends State<TicketCreateScreen> {
                 maxLines: 6,
                 decoration: const InputDecoration(labelText: 'Describe your issue', alignLabelWithHint: true),
                 validator: (v) => (v ?? '').trim().length < 10 ? 'Please add a few more details' : null,
-              ),
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                onPressed: () => setState(() => _attachments++),
-                icon: const Icon(Icons.attach_file),
-                label: Text(_attachments == 0 ? 'Attach files' : '$_attachments file(s) attached'),
               ),
               const SizedBox(height: 24),
               AsyncButton(label: 'Submit ticket', icon: Icons.send, onPressed: _submit),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../data/mock_catalog.dart';
 import '../data/models.dart';
 import '../data/repository.dart';
 
@@ -112,11 +111,28 @@ class CatalogProvider extends ChangeNotifier {
     notifyListeners();
     try {
       data = await _repo.loadCatalog();
+    } on ApiException catch (e) {
+      error = e.message;
     } catch (e) {
-      error = e.toString();
+      error = 'Could not load the store. ($e)';
     }
     loading = false;
     notifyListeners();
+  }
+
+  StoreConfig get store => c.config;
+
+  /// The full article (lists only carry the excerpt).
+  Future<String> blogContent(BlogPost post) => _repo.blogContent(post);
+
+  int topCategoryOf(int id) {
+    var cur = c.category(id);
+    for (var i = 0; i < 10 && cur?.parentId != null; i++) {
+      final parent = c.category(cur!.parentId!);
+      if (parent == null) break;
+      cur = parent;
+    }
+    return cur?.id ?? id;
   }
 
   // ─── Curated lists ──────────────────────────────────────────────────────

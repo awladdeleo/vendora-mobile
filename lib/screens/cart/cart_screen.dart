@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/config.dart';
 import '../../core/theme.dart';
 import '../../core/utils.dart';
 import '../../data/models.dart';
@@ -55,7 +54,6 @@ class CartScreen extends StatelessWidget {
               onAction: () => standalone ? Navigator.of(context).popUntil((r) => r.isFirst) : MainShell.of(context)?.goTo(ShellTab.home),
             )
           : ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
-              _FreeShippingBar(subtotal: cart.selectedSubtotal),
               const SizedBox(height: 12),
               for (final e in groups.entries) ...[
                 _VendorGroup(vendorId: e.key, items: e.value, multi: multi),
@@ -73,7 +71,12 @@ class CartScreen extends StatelessWidget {
                         totals.shipping == 0 ? 'FREE' : context.money(totals.shipping),
                         valueColor: totals.shipping == 0 ? AppColors.success : null),
                     if (totals.discount > 0) InfoRow('Coupon (${cart.coupon!.code})', '-${context.money(totals.discount)}', valueColor: AppColors.success),
-                    InfoRow('VAT (${(AppConfig.vatRate * 100).round()}%)', context.money(totals.tax)),
+                    if (totals.tax > 0) InfoRow('Tax', context.money(totals.tax)),
+                    if (!totals.fromServer)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text('Estimated. The exact total is shown at checkout.', style: context.tt.bodySmall),
+                      ),
                     const Divider(height: 20),
                     InfoRow('Total', context.money(totals.total), bold: true),
                   ]),
@@ -85,7 +88,7 @@ class CartScreen extends StatelessWidget {
                 height: 168 / 0.58,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
-                  itemCount: 10,
+                  itemCount: (cat.trending.length - 5).clamp(0, 10),
                   separatorBuilder: (_, _) => const SizedBox(width: 12),
                   itemBuilder: (_, i) => ProductCard(cat.trending[i + 5], width: 168),
                 ),
@@ -129,45 +132,6 @@ class CartScreen extends StatelessWidget {
                 ]),
               ),
             ),
-    );
-  }
-}
-
-class _FreeShippingBar extends StatelessWidget {
-  final double subtotal;
-  const _FreeShippingBar({required this.subtotal});
-  @override
-  Widget build(BuildContext context) {
-    final remaining = AppConfig.freeShippingThreshold - subtotal;
-    final done = remaining <= 0;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: (done ? AppColors.success : context.cs.primary).withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(2),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Icon(done ? Icons.celebration_outlined : Icons.local_shipping_outlined, size: 20, color: done ? AppColors.success : context.cs.primary),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              done ? 'You unlocked FREE standard shipping!' : 'Add ${context.money(remaining)} more per store for FREE shipping',
-              style: TextStyle(fontWeight: FontWeight.w600, color: done ? AppColors.success : null, fontSize: 13),
-            ),
-          ),
-        ]),
-        const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(2),
-          child: LinearProgressIndicator(
-            value: (subtotal / AppConfig.freeShippingThreshold).clamp(0, 1),
-            minHeight: 6,
-            color: done ? AppColors.success : context.cs.primary,
-            backgroundColor: context.cs.surfaceContainerHighest,
-          ),
-        ),
-      ]),
     );
   }
 }
@@ -256,11 +220,11 @@ class _CartRow extends StatelessWidget {
                   decoration: BoxDecoration(color: context.cs.surfaceContainerHigh, borderRadius: BorderRadius.circular(2)),
                   child: Text(item.optionsLabel, style: context.tt.bodySmall),
                 ),
-              if (p.lowStock) Padding(padding: const EdgeInsets.only(top: 4), child: Text('Only ${p.stock} left', style: const TextStyle(color: AppColors.danger, fontSize: 11.5))),
+              if (item.stock > 0 && item.stock <= 10) Padding(padding: const EdgeInsets.only(top: 4), child: Text('Only ${item.stock} left', style: const TextStyle(color: AppColors.danger, fontSize: 11.5))),
               const SizedBox(height: 6),
               Row(children: [
                 Expanded(child: PriceRow(price: item.unitPrice, original: original > item.unitPrice + 0.004 ? original : null, fontSize: 15)),
-                QtyStepper(value: item.qty, max: p.stock, compact: true, min: 0, onChanged: (v) {
+                QtyStepper(value: item.qty, max: cart.maxQty(item), compact: true, min: 0, onChanged: (v) {
                   if (v == 0) {
                     final idx = cart.items.indexOf(item);
                     cart.remove(item);

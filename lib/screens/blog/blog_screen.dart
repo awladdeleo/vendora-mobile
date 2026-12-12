@@ -156,14 +156,22 @@ class BlogDetailScreen extends StatelessWidget {
                   Text(post.title, style: context.tt.headlineSmall),
                   const SizedBox(height: 10),
                   Row(children: [
-                    CircleAvatar(radius: 16, child: Text(post.author[0])),
+                    CircleAvatar(radius: 16, child: Text(post.author.isEmpty ? '?' : post.author[0])),
                     const SizedBox(width: 8),
                     Expanded(child: Text('${post.author} · ${fmtDate(post.date)} · ${post.readMinutes} min read', style: context.tt.bodySmall)),
                   ]),
                   const Divider(height: 32),
                   Text(post.excerpt, style: context.tt.titleMedium?.copyWith(height: 1.5)),
                   const SizedBox(height: 16),
-                  Text(post.content, style: context.tt.bodyLarge?.copyWith(height: 1.7)),
+                  // lists carry only the excerpt: the article is fetched on open
+                  FutureBuilder<String>(
+                    future: post.content.isNotEmpty ? Future.value(post.content) : context.read<CatalogProvider>().blogContent(post),
+                    builder: (_, snap) => snap.hasData
+                        ? Text(snap.data!, style: context.tt.bodyLarge?.copyWith(height: 1.7))
+                        : snap.hasError
+                            ? Text('Could not load the article.', style: context.tt.bodySmall)
+                            : const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator(strokeWidth: 2))),
+                  ),
                   const SizedBox(height: 28),
                   Text('More stories', style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
                   const SizedBox(height: 12),

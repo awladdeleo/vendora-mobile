@@ -29,8 +29,8 @@ class _StoresScreenState extends State<StoresScreen> {
     switch (_sort) {
       case 'Top rated':
         list.sort((a, b) => b.rating.compareTo(a.rating));
-      case 'Most followed':
-        list.sort((a, b) => b.followers.compareTo(a.followers));
+      case 'Most reviewed':
+        list.sort((a, b) => b.reviewCount.compareTo(a.reviewCount));
       case 'Most products':
         list.sort((a, b) => b.productCount.compareTo(a.productCount));
       case 'Newest':
@@ -58,7 +58,7 @@ class _StoresScreenState extends State<StoresScreen> {
               initialValue: _sort,
               onSelected: (v) => setState(() => _sort = v),
               itemBuilder: (_) => [
-                for (final s in ['Top rated', 'Most followed', 'Most products', 'Newest']) PopupMenuItem(value: s, child: Text(s)),
+                for (final s in ['Top rated', 'Most reviewed', 'Most products', 'Newest']) PopupMenuItem(value: s, child: Text(s)),
               ],
               child: Container(
                 height: 48,
@@ -112,7 +112,7 @@ class StoreCard extends StatelessWidget {
               const SizedBox(height: 4),
               Row(children: [
                 RatingInline(v.rating, size: 12),
-                Flexible(child: Text('  ·  ${compactNumber(v.followers)} followers', maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.bodySmall)),
+                Flexible(child: Text('  ·  ${compactNumber(v.productCount)} products', maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.bodySmall)),
               ]),
             ]),
           ),

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/config.dart';
 import '../../core/theme.dart';
 import '../../core/utils.dart';
 import '../../data/models.dart';
@@ -24,7 +23,6 @@ class CheckoutScreen extends StatefulWidget {
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
   Address? _address;
-  ShippingMethod _shipping = ShippingMethod.all.first;
   PaymentMethod _payment = PaymentMethod.all.first;
   final _note = TextEditingController();
 
@@ -36,7 +34,21 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       if (mounted) setState(() => _address ??= account.defaultAddress);
     });
     _address = account.defaultAddress;
+    // the server prices the cart: delivery, tax, coupon and allowed payment methods
+    WidgetsBinding.instance.addPostFrameCallback((_) => _quote());
   }
+
+  Future<void> _quote() async {
+    final q = await context.read<CartProvider>().refreshQuote();
+    if (!mounted || q == null) return;
+    final methods = _methods(q);
+    if (methods.isNotEmpty && !methods.contains(_payment)) setState(() => _payment = methods.first);
+    if (q.couponError != null) context.snack(q.couponError!, error: true);
+  }
+
+  /// What the server allows for this cart: cash on delivery only when every
+  /// item allows it. Before the quote arrives, the store's list.
+  List<PaymentMethod> _methods(CartQuote? q) => q != null ? q.paymentMethods : PaymentMethod.all;
 
   @override
   void dispose() {
@@ -58,36 +70,32 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final cart = context.read<CartProvider>();
     final orders = context.read<OrderProvider>();
     final account = context.read<AccountProvider>();
-    final multi = context.multiVendorRead;
     if (_address == null) {
       context.snack('Please add a delivery address', error: true);
       return;
     }
     final items = cart.selected;
-    final t = cart.totals(multiVendor: multi, shippingMethod: _shipping);
     try {
       final order = await orders.place(OrderDraft(
         items: items,
         address: _address!,
         payment: _payment,
-        shippingMethod: _shipping,
-        subtotal: t.subtotal,
-        shipping: t.shipping,
-        discount: t.discount,
-        tax: t.tax,
         couponCode: cart.coupon?.code,
         note: _note.text.trim(),
       ));
       cart.removePurchased(items);
       account.refreshNotifications();
       if (!mounted) return;
-      if (_payment.isCod) {
+      if (_payment.isCod || order.paymentUrl == null) {
         Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => OrderSuccessScreen(order: order)), (r) => r.isFirst);
       } else {
         Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => PaymentScreen(order: order)), (r) => r.isFirst);
       }
     } on ApiException catch (e) {
-      if (mounted) context.snack(e.message, error: true);
+      if (!mounted) return;
+      context.snack(e.message, error: true);
+      // prices, stock or the coupon changed since the quote
+      if (e.status == 422) _quote();
     }
   }
 
@@ -97,7 +105,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final multi = context.multiVendor;
     final c = context.read<CatalogProvider>().c;
     final groups = cart.groups(multiVendor: multi, onlySelected: true);
-    final t = cart.totals(multiVendor: multi, shippingMethod: _shipping);
+    final t = cart.totals(multiVendor: multi);
+    final methods = _methods(cart.quote);
     final account = context.watch<AccountProvider>();
     if (_address != null && !account.addresses.any((a) => a.id == _address!.id) && account.addresses.isNotEmpty) {
       _address = account.defaultAddress;
@@ -160,8 +169,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         VendorLogo(c.vendor(e.key)!, size: 24),
                         const SizedBox(width: 8),
                         Expanded(child: Text(c.vendor(e.key)!.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700))),
-                        const SizedBox(width: 8),
-                        Text('Ships in ${c.vendor(e.key)!.shipsIn}', style: context.tt.bodySmall),
                       ]),
                     ),
                   for (final item in e.value)
@@ -182,34 +189,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 ]),
               ),
             section(
-              'Delivery method',
-              RadioGroup<ShippingMethod>(
-                groupValue: _shipping,
-                onChanged: (v) => setState(() => _shipping = v!),
-                child: Column(children: [
-                  for (final m in ShippingMethod.all)
-                    _ChoiceTile(
-                      selected: _shipping == m,
-                      onTap: () => setState(() => _shipping = m),
-                      leading: Icon(m.icon, color: context.cs.primary),
-                      title: m.name,
-                      subtitle: m.eta,
-                      trailing: Text(
-                        m.fee == 0 ? 'FREE' : (m.id == 'standard' ? 'from ${context.money(m.fee)}' : context.money(m.fee)),
-                        style: TextStyle(fontWeight: FontWeight.w700, color: m.fee == 0 ? AppColors.success : null),
-                      ),
-                      radio: Radio<ShippingMethod>(value: m),
-                    ),
-                ]),
-              ),
-            ),
-            section(
               'Payment method',
               RadioGroup<PaymentMethod>(
                 groupValue: _payment,
                 onChanged: (v) => setState(() => _payment = v!),
                 child: Column(children: [
-                  for (final m in PaymentMethod.all)
+                  if (methods.isEmpty)
+                    const Text('No payment method is available for these items. Some of them can\'t be paid on delivery and online payment is not enabled. Remove them or contact the store.',
+                        style: TextStyle(color: AppColors.danger)),
+                  for (final m in methods)
                     _ChoiceTile(
                       selected: _payment == m,
                       onTap: () => setState(() => _payment = m),
@@ -217,7 +205,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(color: m.color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(2)),
-                        child: Icon(m.icon, color: m.color),
+                        child: m.logo.isEmpty ? Icon(m.icon, color: m.color) : AppImage(m.logo, width: 40, height: 40, fit: BoxFit.contain, padding: const EdgeInsets.all(4)),
                       ),
                       title: m.name,
                       subtitle: m.description,
@@ -252,13 +240,32 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             section(
               'Order summary',
               Column(children: [
+                if (cart.quote != null)
+                  for (final problem in cart.quote!.problems)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(children: [
+                        const Icon(Icons.error_outline, size: 18, color: AppColors.danger),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text(problem, style: const TextStyle(color: AppColors.danger, fontSize: 13))),
+                      ]),
+                    ),
+                if (cart.quoteError != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(children: [
+                      Expanded(child: Text(cart.quoteError!, style: const TextStyle(color: AppColors.danger, fontSize: 13))),
+                      TextButton(onPressed: _quote, child: const Text('Retry')),
+                    ]),
+                  ),
                 InfoRow('Subtotal', context.money(t.subtotal)),
                 InfoRow(multi && t.shipments > 1 ? 'Shipping (${t.shipments} shipments)' : 'Shipping',
                     t.shipping == 0 ? 'FREE' : context.money(t.shipping), valueColor: t.shipping == 0 ? AppColors.success : null),
                 if (t.discount > 0) InfoRow('Discount', '-${context.money(t.discount)}', valueColor: AppColors.success),
-                InfoRow('VAT (${(AppConfig.vatRate * 100).round()}%)', context.money(t.tax)),
+                if (t.tax > 0) InfoRow('Tax', context.money(t.tax)),
                 const Divider(height: 20),
                 InfoRow('Total', context.money(t.total), bold: true),
+                if (cart.quoting) const Padding(padding: EdgeInsets.only(top: 8), child: LinearProgressIndicator(minHeight: 2)),
               ]),
             ),
             Row(children: [
@@ -287,7 +294,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               child: AsyncButton(
                 label: _payment.isCod ? 'Place order' : 'Pay ${context.money(t.total)}',
                 icon: Icons.lock_outline,
-                onPressed: _placeOrder,
+                onPressed: cart.quoting || methods.isEmpty || !methods.contains(_payment) ? null : _placeOrder,
               ),
             ),
           ]),
@@ -335,7 +342,6 @@ class _ChoiceTile extends StatelessWidget {
   final Widget leading;
   final String title;
   final String subtitle;
-  final Widget? trailing;
   final Widget radio;
   const _ChoiceTile({
     required this.selected,
@@ -344,7 +350,6 @@ class _ChoiceTile extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.radio,
-    this.trailing,
   });
   @override
   Widget build(BuildContext context) => Padding(
@@ -369,7 +374,6 @@ class _ChoiceTile extends StatelessWidget {
                   Text(subtitle, style: context.tt.bodySmall),
                 ]),
               ),
-              ?trailing,
               radio,
             ]),
           ),
@@ -391,7 +395,7 @@ class _AddressView extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Flexible(child: Text(a.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700))),
+              Flexible(child: Text(a.name.isEmpty ? a.label : a.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700))),
               const SizedBox(width: 8),
               StatusChip(a.label, context.cs.primary),
             ]),

@@ -37,7 +37,7 @@ void openBanner(BuildContext context, PromoBanner b) {
     case BannerAction.brand:
       context.push(ProductListScreen(query: ProductQuery(title: c.brand(int.parse(b.value))!.name, brandId: int.parse(b.value))));
     case BannerAction.search:
-      context.push(ProductListScreen(query: ProductQuery(title: b.value, text: b.value)));
+      context.push(ProductListScreen(query: ProductQuery(title: b.value.isEmpty ? b.title : b.value, text: b.value.isEmpty ? null : b.value)));
   }
 }
 
@@ -123,7 +123,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: SearchBarButton(onTap: () => context.push(const SearchScreen())),
               ),
             ),
-            SliverToBoxAdapter(child: _BannerCarousel(c.banners)),
+            if (c.banners.isNotEmpty) SliverToBoxAdapter(child: _BannerCarousel(c.banners)),
             SliverToBoxAdapter(child: _CategoryStrip(c.categories)),
             SliverToBoxAdapter(child: _QuickLinks(multi: multi)),
             if (flash != null) SliverToBoxAdapter(child: _FlashSection(flash, cat.flashProducts(flash))),
@@ -151,7 +151,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ProductCarousel(cat.trending.take(12).toList()),
               ]),
             ),
-            SliverToBoxAdapter(child: _CouponStrip(c.coupons.first)),
+            if (c.coupons.isNotEmpty) SliverToBoxAdapter(child: _CouponStrip(c.coupons.first)),
             SliverToBoxAdapter(
               child: Column(children: [
                 SectionHeader('New Arrivals', subtitle: 'Fresh drops from our stores',
@@ -241,7 +241,7 @@ class _BannerCarouselState extends State<_BannerCarousel> {
   void initState() {
     super.initState();
     _timer = Timer.periodic(const Duration(seconds: 5), (_) {
-      if (!_ctrl.hasClients) return;
+      if (!_ctrl.hasClients || widget.banners.length < 2) return;
       final next = (_i + 1) % widget.banners.length;
       _ctrl.animateToPage(next, duration: const Duration(milliseconds: 500), curve: Curves.easeOutCubic);
     });
@@ -275,38 +275,39 @@ class _BannerCarouselState extends State<_BannerCarousel> {
                   onTap: () => openBanner(context, b),
                   child: Ink(
                     decoration: BoxDecoration(gradient: b.gradient),
-                    child: Stack(children: [
-                      Positioned(right: -30, top: -30, child: _circle(140)),
-                      Positioned(right: 60, bottom: -40, child: _circle(90)),
-                      Positioned(
-                        right: 8,
-                        top: 8,
-                        bottom: 8,
-                        width: h * 0.95,
-                        child: AppImage(b.image, fit: BoxFit.contain, background: Colors.transparent),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(18),
-                        child: SizedBox(
-                          width: context.width >= 900 ? 420 : context.width * 0.5,
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-                            Text(b.title,
-                                maxLines: 2,
-                                style: TextStyle(color: Colors.white, fontSize: h > 200 ? 28 : 20, fontWeight: FontWeight.w900, height: 1.1)),
-                            const SizedBox(height: 6),
-                            Text(b.subtitle,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 12.5)),
-                            const SizedBox(height: 12),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(2)),
-                              child: Text(b.cta, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: AppColors.lightText)),
+                    // the store's slider image, with its title on a soft shade
+                    child: Stack(fit: StackFit.expand, children: [
+                      if (b.image.isNotEmpty) AppImage(b.image, fit: BoxFit.cover, background: Colors.transparent),
+                      if (b.title.isNotEmpty)
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          child: Container(
+                            padding: const EdgeInsets.fromLTRB(16, 28, 16, 14),
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [Colors.transparent, Colors.black.withValues(alpha: 0.55)],
+                              ),
                             ),
-                          ]),
+                            child: Row(children: [
+                              Expanded(
+                                child: Text(b.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(color: Colors.white, fontSize: h > 200 ? 24 : 18, fontWeight: FontWeight.w900)),
+                              ),
+                              const SizedBox(width: 10),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(4)),
+                                child: Text(b.cta, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: AppColors.lightText)),
+                              ),
+                            ]),
+                          ),
                         ),
-                      ),
                     ]),
                   ),
                 ),
@@ -331,12 +332,6 @@ class _BannerCarouselState extends State<_BannerCarousel> {
       ),
     ]);
   }
-
-  Widget _circle(double s) => Container(
-        width: s,
-        height: s,
-        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.1), shape: BoxShape.circle),
-      );
 }
 
 class _CategoryStrip extends StatelessWidget {
@@ -487,7 +482,7 @@ class FlashProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final f = p.flash;
-    final ratio = f == null ? 0.0 : f.sold / f.totalStock;
+    final ratio = f == null || f.totalStock == 0 ? 0.0 : f.sold / f.totalStock;
     return SizedBox(
       width: width,
       child: Material(
@@ -509,6 +504,7 @@ class FlashProductCard extends StatelessWidget {
               Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
               const SizedBox(height: 2),
               PriceRow(price: p.salePrice, original: p.price, fontSize: 14),
+              if (f != null && f.totalStock > 0) ...[
               const SizedBox(height: 6),
               Stack(children: [
                 Container(height: 14, decoration: BoxDecoration(color: AppColors.accent.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(2))),
@@ -518,11 +514,12 @@ class FlashProductCard extends StatelessWidget {
                 ),
                 Positioned.fill(
                   child: Center(
-                    child: Text(ratio > 0.8 ? 'Almost gone!' : '${f?.sold ?? 0} sold',
+                    child: Text(ratio > 0.8 ? 'Almost gone!' : '${f.sold} sold',
                         style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w800, color: ratio > 0.45 ? Colors.white : AppColors.accent)),
                   ),
                 ),
               ]),
+              ],
             ]),
           ),
         ),

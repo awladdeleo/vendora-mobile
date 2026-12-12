@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../core/utils.dart';
 import '../../data/models.dart';
 import '../../state/account_provider.dart';
-import '../../state/auth_provider.dart';
 import '../../widgets/common.dart';
 import '../chat/chat_screen.dart';
 import 'tickets_screen.dart';
@@ -20,6 +19,15 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
   final _ctrl = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    // the list only carries the last message: load the whole thread
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<AccountProvider>().openTicket(widget.ticket).catchError((_) => widget.ticket);
+    });
+  }
+
+  @override
   void dispose() {
     _ctrl.dispose();
     super.dispose();
@@ -29,18 +37,24 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
     final text = _ctrl.text.trim();
     if (text.isEmpty) return;
     _ctrl.clear();
-    await context.read<AccountProvider>().replyTicket(widget.ticket, text, context.read<AuthProvider>().user?.name ?? 'You');
+    final account = context.read<AccountProvider>();
+    try {
+      await account.replyTicket(account.ticketById(widget.ticket.id, widget.ticket), text);
+    } catch (e) {
+      _ctrl.text = text;
+      if (mounted) context.snack(e.toString(), error: true);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final account = context.watch<AccountProvider>();
-    final t = widget.ticket;
+    final t = account.ticketById(widget.ticket.id, widget.ticket);
     final (label, color) = ticketStyle(t.status);
     final closed = t.status == TicketStatus.closed;
     return Scaffold(
       appBar: AppBar(
-        title: Text(t.id),
+        title: Text(t.number.isEmpty ? 'Ticket' : t.number),
         actions: [
           TextButton(
             onPressed: () async {

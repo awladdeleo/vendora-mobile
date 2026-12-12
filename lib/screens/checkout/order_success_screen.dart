@@ -5,6 +5,7 @@ import '../../core/utils.dart';
 import '../../data/models.dart';
 import '../../widgets/common.dart';
 import '../orders/order_detail_screen.dart';
+import '../orders/orders_screen.dart';
 
 class OrderSuccessScreen extends StatefulWidget {
   final Order order;
@@ -64,7 +65,7 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen> with SingleTick
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(children: [
-                    InfoRow('Order number', o.code),
+                    InfoRow(o.code.contains(', ') ? 'Orders' : 'Order number', o.code),
                     InfoRow('Date', fmtDateTime(o.date)),
                     InfoRow('Items', '${o.itemCount}'),
                     InfoRow('Payment', o.payment.name),
@@ -74,15 +75,15 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen> with SingleTick
                   ]),
                 ),
               ),
-              const SizedBox(height: 12),
-              Row(children: [
-                const Icon(Icons.local_shipping_outlined, size: 18),
-                const SizedBox(width: 8),
-                Expanded(child: Text('Estimated delivery: ${o.shippingMethod.eta}', style: context.tt.bodyMedium)),
-              ]),
+              if (o.code.contains(', '))
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text('Your items come from different stores, so they were split into separate orders.', style: context.tt.bodySmall),
+                ),
               const SizedBox(height: 28),
               FilledButton(
-                onPressed: () => context.pushReplacement(OrderDetailScreen(order: o)),
+                // one checkout across several stores makes several orders
+                onPressed: () => context.pushReplacement(o.code.contains(', ') ? const OrdersScreen() : OrderDetailScreen(order: o)),
                 child: const Text('Track my order'),
               ),
               const SizedBox(height: 10),

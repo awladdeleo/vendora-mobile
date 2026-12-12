@@ -118,10 +118,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 RatingStars(p.rating),
                 const SizedBox(width: 4),
-                Text('${p.rating.toStringAsFixed(1)} (${p.reviews.length} reviews)', style: context.tt.bodySmall),
+                Text('${p.rating.toStringAsFixed(1)} (${p.reviewCount} reviews)', style: context.tt.bodySmall),
               ]),
             ),
-            Text('${compactNumber(p.sold)} sold', style: context.tt.bodySmall),
+            if (p.sold > 0) Text('${compactNumber(p.sold)} sold', style: context.tt.bodySmall),
             if (brand != null)
               InkWell(
                 onTap: () => context.push(ProductListScreen(query: ProductQuery(title: brand.name, brandId: brand.id))),
@@ -217,12 +217,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       _Section(
         child: Column(children: [
           _DeliveryRow(Icons.location_on_outlined, 'Deliver to',
-              context.watch<AccountProvider>().defaultAddress?.full ?? 'Dhaka 1213, Bangladesh'),
+              context.watch<AccountProvider>().defaultAddress?.full ?? 'Add an address at checkout'),
           _DeliveryRow(Icons.local_shipping_outlined, p.freeShipping ? 'Free shipping' : 'Standard shipping', p.shippingInfo,
               color: p.freeShipping ? AppColors.success : null),
-          _DeliveryRow(Icons.verified_user_outlined, 'Warranty', p.warranty),
+          if (p.warranty.isNotEmpty) _DeliveryRow(Icons.verified_user_outlined, 'Warranty', p.warranty),
           _DeliveryRow(Icons.assignment_return_outlined, 'Returns', p.returnPolicy),
-          _DeliveryRow(Icons.payments_outlined, 'Payment', 'Cash on delivery available'),
+          _DeliveryRow(Icons.payments_outlined, 'Payment', p.cashOnDelivery ? 'Cash on delivery available' : 'Online payment only'),
         ]),
       ),
       if (multi && vendor != null) _Section(child: _VendorCard(vendor: vendor, onChat: () => _chat(vendor))),
@@ -425,9 +425,9 @@ class _FlashBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final f = p.flash!;
-    final sale = context.read<CatalogProvider>().c.flashSales.firstWhere((s) => s.id == f.flashSaleId);
+    final sale = context.read<CatalogProvider>().c.flashSales.where((s) => s.id == f.flashSaleId).firstOrNull;
     return InkWell(
-      onTap: () => context.push(FlashSaleScreen(sale: sale)),
+      onTap: sale == null ? null : () => context.push(FlashSaleScreen(sale: sale)),
       child: Container(
         margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -437,12 +437,12 @@ class _FlashBar extends StatelessWidget {
           const SizedBox(width: 6),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(sale.title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
-              Text('${f.sold}/${f.totalStock} claimed', style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 11)),
+              Text(sale?.title ?? 'Flash sale', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+              if (f.totalStock > 0) Text('${f.sold}/${f.totalStock} claimed', style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 11)),
             ]),
           ),
-          const Text('Ends in ', style: TextStyle(color: Colors.white, fontSize: 12)),
-          Countdown(endsAt: f.endsAt, light: true, size: 11),
+          if (context.width >= 380) const Text('Ends in ', style: TextStyle(color: Colors.white, fontSize: 12)),
+          Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Countdown(endsAt: f.endsAt, light: true, size: 11))),
         ]),
       ),
     );
@@ -516,9 +516,8 @@ class _VendorCard extends StatelessWidget {
       const SizedBox(height: 14),
       Row(children: [
         stat(v.rating.toStringAsFixed(1), 'Rating'),
-        stat(compactNumber(v.followers + (following ? 1 : 0)), 'Followers'),
-        stat('${v.responseRate}%', 'Response'),
-        stat(v.shipsIn, 'Ships in'),
+        stat(compactNumber(v.reviewCount), 'Reviews'),
+        stat(compactNumber(v.productCount), 'Products'),
       ]),
       const SizedBox(height: 14),
       Row(children: [

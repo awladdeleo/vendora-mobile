@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/config.dart';
 import '../../core/utils.dart';
 import '../../state/auth_provider.dart';
 import '../../widgets/brand.dart';
@@ -19,8 +18,8 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _form = GlobalKey<FormState>();
-  final _email = TextEditingController(text: AppConfig.demoEmail);
-  final _password = TextEditingController(text: AppConfig.demoPassword);
+  final _email = TextEditingController();
+  final _password = TextEditingController();
   bool _obscure = true;
   bool _remember = true;
 
@@ -65,9 +64,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 TextFormField(
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,
-                  autofillHints: const [AutofillHints.email],
-                  decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.mail_outline)),
-                  validator: validateEmail,
+                  autofillHints: const [AutofillHints.email, AutofillHints.username],
+                  decoration: const InputDecoration(labelText: 'Email or username', prefixIcon: Icon(Icons.mail_outline)),
+                  validator: (v) => validateRequired(v, 'Email or username'),
                 ),
                 const SizedBox(height: 14),
                 TextFormField(
@@ -82,7 +81,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       onPressed: () => setState(() => _obscure = !_obscure),
                     ),
                   ),
-                  validator: validatePassword,
+                  validator: (v) => validateRequired(v, 'Password'),
                   onFieldSubmitted: (_) => _login(),
                 ),
                 const SizedBox(height: 6),
@@ -99,14 +98,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 14),
                 AsyncButton(label: 'Sign in', onPressed: _login),
                 const SizedBox(height: 24),
-                Row(children: [
-                  const Expanded(child: Divider()),
-                  Flexible(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text('or continue with', maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.bodySmall))),
-                  const Expanded(child: Divider()),
-                ]),
-                const SizedBox(height: 18),
-                const SocialLoginRow(),
-                const SizedBox(height: 28),
                 Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   Text("Don't have an account?", style: TextStyle(color: context.cs.onSurfaceVariant)),
                   TextButton(
@@ -117,46 +108,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: const Text('Create one'),
                   ),
                 ]),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: context.cs.primary.withValues(alpha: 0.07), borderRadius: BorderRadius.circular(2)),
-                  child: Text('Demo: ${AppConfig.demoEmail} / ${AppConfig.demoPassword}',
-                      textAlign: TextAlign.center, style: TextStyle(color: context.cs.primary, fontSize: 12, fontWeight: FontWeight.w600)),
-                ),
               ]),
             ),
           ),
         ),
       ),
     );
-  }
-}
-
-class SocialLoginRow extends StatelessWidget {
-  const SocialLoginRow({super.key});
-
-  Future<void> _go(BuildContext context, String provider) async {
-    try {
-      await context.read<AuthProvider>().socialLogin(provider);
-      if (!context.mounted) return;
-      context.snack('Signed in with ${provider[0].toUpperCase()}${provider.substring(1)}');
-      Navigator.of(context).popUntil((r) => r.isFirst);
-    } catch (e) {
-      if (context.mounted) context.snack(e.toString(), error: true);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    Widget b(String p, IconData icon, Color color) => Expanded(
-          child: AsyncButton(label: '', outlined: true, icon: icon, color: color, onPressed: () => _go(context, p)),
-        );
-    return Row(children: [
-      b('google', Icons.g_mobiledata_rounded, const Color(0xFFDB4437)),
-      const SizedBox(width: 12),
-      b('facebook', Icons.facebook, const Color(0xFF1877F2)),
-      const SizedBox(width: 12),
-      b('apple', Icons.apple, context.cs.onSurface),
-    ]);
   }
 }

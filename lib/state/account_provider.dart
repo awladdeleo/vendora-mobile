@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -24,11 +26,16 @@ class AccountProvider extends ChangeNotifier {
 
   Future<void> load({bool force = false}) async {
     if (loaded && !force) return;
-    addresses = await _repo.addresses();
-    notifications = await _repo.notifications();
-    tickets = await _repo.tickets();
-    conversations = await _repo.conversations();
-    loaded = true;
+    try {
+      final r = await Future.wait([_repo.addresses(), _repo.notifications(), _repo.tickets(), _repo.conversations()]);
+      addresses = r[0] as List<Address>;
+      notifications = r[1] as List<AppNotification>;
+      tickets = r[2] as List<SupportTicket>;
+      conversations = r[3] as List<Conversation>;
+      loaded = true;
+    } on ApiException {
+      // shown as empty lists; pull to refresh tries again
+    }
     notifyListeners();
   }
 
@@ -41,10 +48,13 @@ class AccountProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Re-reads lists the repository may have changed (e.g. after placing an order).
   Future<void> refreshNotifications() async {
-    notifications = await _repo.notifications();
-    notifyListeners();
+    try {
+      notifications = await _repo.notifications();
+      notifyListeners();
+    } on ApiException {
+      // keep what we have
+    }
   }
 
   // Addresses
@@ -69,8 +79,10 @@ class AccountProvider extends ChangeNotifier {
 
   // Notifications
   void markRead(AppNotification n) {
+    if (n.read) return;
     n.read = true;
     notifyListeners();
+    unawaited(_repo.markNotificationRead(n.id).catchError((_) {}));
   }
 
   void markAllRead() {
@@ -78,14 +90,16 @@ class AccountProvider extends ChangeNotifier {
       n.read = true;
     }
     notifyListeners();
+    unawaited(_repo.markAllNotificationsRead().catchError((_) {}));
   }
 
   void deleteNotification(AppNotification n) {
     notifications.remove(n);
     notifyListeners();
+    unawaited(_repo.deleteNotification(n.id).catchError((_) {}));
   }
 
-  // Follow stores
+  // Follow stores (kept on the device)
   bool isFollowing(int vendorId) => followed.contains(vendorId);
   bool toggleFollow(int vendorId) {
     final now = !followed.contains(vendorId);
@@ -96,49 +110,64 @@ class AccountProvider extends ChangeNotifier {
   }
 
   // Support tickets
-  Future<SupportTicket> createTicket({required String subject, required String category, required String priority, String? orderCode, required String message, required String author}) async {
-    final t = await _repo.createTicket(subject: subject, category: category, priority: priority, orderCode: orderCode, message: message, author: author);
+  void _putTicket(SupportTicket t) {
+    final i = tickets.indexWhere((x) => x.id == t.id);
+    i >= 0 ? tickets[i] = t : tickets.insert(0, t);
     notifyListeners();
-    _awaitStaff(t);
+  }
+
+  Future<SupportTicket> createTicket({required String subject, required String category, required String priority, String? orderCode, required String message}) async {
+    final t = await _repo.createTicket(subject: subject, category: category, priority: priority, orderCode: orderCode, message: message);
+    _putTicket(t);
     return t;
   }
 
-  Future<void> replyTicket(SupportTicket t, String text, String author) async {
-    await _repo.replyTicket(t, text, author);
-    notifyListeners();
-    _awaitStaff(t);
+  /// Loads the full thread.
+  Future<SupportTicket> openTicket(SupportTicket t) async {
+    final fresh = await _repo.ticket(t.id);
+    _putTicket(fresh);
+    return fresh;
   }
 
-  Future<void> _awaitStaff(SupportTicket t) async {
-    final m = await _repo.awaitStaffReply(t);
-    if (m != null) notifyListeners();
+  Future<SupportTicket> replyTicket(SupportTicket t, String text) async {
+    final fresh = await _repo.replyTicket(t, text);
+    _putTicket(fresh);
+    return fresh;
   }
 
-  Future<void> setTicketStatus(SupportTicket t, TicketStatus s) async {
-    await _repo.setTicketStatus(t, s);
-    notifyListeners();
+  Future<SupportTicket> setTicketStatus(SupportTicket t, TicketStatus s) async {
+    final fresh = await _repo.setTicketStatus(t, s);
+    final full = fresh.messages.length >= t.messages.length ? fresh : (t..status = fresh.status);
+    _putTicket(full);
+    return full;
   }
+
+  SupportTicket ticketById(String id, SupportTicket fallback) => tickets.where((t) => t.id == id).firstOrNull ?? fallback;
 
   // Chat
   Conversation? conversationWith(int vendorId) => conversations.where((c) => c.vendorId == vendorId).firstOrNull;
 
-  Future<Conversation> sendMessage(int vendorId, String text, {int? productId}) async {
-    final c = await _repo.sendMessage(vendorId, text, productId: productId);
-    if (!conversations.contains(c)) conversations = await _repo.conversations();
+  /// Loads the full thread (and marks it read on the server).
+  Future<Conversation?> openConversation(int vendorId) async {
+    final c = conversationWith(vendorId);
+    if (c == null) return null;
+    final fresh = await _repo.conversation(c.id);
+    fresh.unread = 0;
+    final i = conversations.indexWhere((x) => x.id == c.id);
+    if (i >= 0) conversations[i] = fresh;
     notifyListeners();
-    _awaitVendor(c);
-    return c;
+    return fresh;
   }
 
-  bool vendorTyping(int vendorId) => _typing.contains(vendorId);
-  final Set<int> _typing = {};
-
-  Future<void> _awaitVendor(Conversation c) async {
-    _typing.add(c.vendorId);
+  Future<Conversation> sendMessage(int vendorId, String text) async {
+    final existing = conversationWith(vendorId);
+    final c = await _repo.sendMessage(vendorId, text, conversationKey: existing?.id);
+    c.unread = 0;
+    conversations
+      ..removeWhere((x) => x.id == c.id)
+      ..insert(0, c);
     notifyListeners();
-    await _repo.awaitVendorReply(c);
-    _typing.remove(c.vendorId);
-    notifyListeners();
+    return c;
   }
 
   void markConversationRead(Conversation c) {

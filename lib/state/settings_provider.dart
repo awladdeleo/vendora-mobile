@@ -3,21 +3,47 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/config.dart';
+import '../data/models.dart';
+import '../data/repository.dart';
 
 class SettingsProvider extends ChangeNotifier {
   final SharedPreferences _prefs;
+  final ShopRepository _repo;
 
-  SettingsProvider(this._prefs) {
+  SettingsProvider(this._prefs, this._repo) {
     themeMode = ThemeMode.values[_prefs.getInt('themeMode') ?? 0];
+    // the backend decides (VENDOR_MODE / admin setting); this is the last known answer
     multiVendor = _prefs.getBool('multiVendor') ?? AppConfig.defaultMultiVendor;
     languageCode = _prefs.getString('language') ?? 'en';
-    final code = _prefs.getString('currency') ?? 'USD';
+    final code = _prefs.getString('currency') ?? Currency.all.first.code;
     currency = Currency.all.firstWhere((c) => c.code == code, orElse: () => Currency.all.first);
     onboardingSeen = _prefs.getBool('onboardingSeen') ?? false;
     recentSearches = _prefs.getStringList('recentSearches') ?? [];
     pushNotifications = _prefs.getBool('push') ?? true;
     emailNotifications = _prefs.getBool('emailNotif') ?? true;
     _buildFormatter();
+    _repo.setLocale(languageCode);
+    _repo.setCurrency(currency.code);
+  }
+
+  StoreConfig? store;
+
+  /// Applies `GET /config`: vendor mode, currencies, languages, payment methods.
+  void applyConfig(StoreConfig c) {
+    store = c;
+    multiVendor = c.multiVendor;
+    _prefs.setBool('multiVendor', multiVendor);
+    if (c.currencies.isNotEmpty) Currency.all = c.currencies;
+    if (c.languages.isNotEmpty) AppLanguage.all = c.languages;
+    if (c.paymentMethods.isNotEmpty) PaymentMethod.all = c.paymentMethods;
+    final saved = _prefs.getString('currency');
+    currency = Currency.all.firstWhere((x) => x.code == (saved ?? c.baseCurrency),
+        orElse: () => Currency.all.firstWhere((x) => x.code == c.baseCurrency, orElse: () => Currency.all.first));
+    if (!AppLanguage.all.any((l) => l.code == languageCode)) languageCode = AppLanguage.all.first.code;
+    _repo.setLocale(languageCode);
+    _repo.setCurrency(currency.code);
+    _buildFormatter();
+    notifyListeners();
   }
 
   late ThemeMode themeMode;
@@ -31,13 +57,16 @@ class SettingsProvider extends ChangeNotifier {
   late NumberFormat _fmt;
 
   void _buildFormatter() {
-    final decimals = currency.rate >= 50 ? 0 : 2;
-    _fmt = NumberFormat.currency(symbol: currency.symbol, decimalDigits: decimals);
+    _fmt = NumberFormat.currency(symbol: '${currency.symbol} ', decimalDigits: 2);
   }
 
-  String money(double usd) => _fmt.format(usd * currency.rate);
+  /// [amount] is in the store's base currency.
+  String money(double amount) {
+    final s = _fmt.format(amount * currency.rate);
+    return s.endsWith('.00') ? s.substring(0, s.length - 3) : s;
+  }
 
-  AppLanguage get language => AppLanguage.all.firstWhere((l) => l.code == languageCode);
+  AppLanguage get language => AppLanguage.all.firstWhere((l) => l.code == languageCode, orElse: () => AppLanguage.all.first);
 
   void setThemeMode(ThemeMode m) {
     themeMode = m;
@@ -45,21 +74,17 @@ class SettingsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setMultiVendor(bool v) {
-    multiVendor = v;
-    _prefs.setBool('multiVendor', v);
-    notifyListeners();
-  }
-
   void setLanguage(String code) {
     languageCode = code;
     _prefs.setString('language', code);
+    _repo.setLocale(code);
     notifyListeners();
   }
 
   void setCurrency(Currency c) {
     currency = c;
     _prefs.setString('currency', c.code);
+    _repo.setCurrency(c.code);
     _buildFormatter();
     notifyListeners();
   }

@@ -68,6 +68,7 @@ class _CouponSheetState extends State<_CouponSheet> {
               child: AsyncButton(label: 'Apply', onPressed: () => _apply(_ctrl.text)),
             ),
           ]),
+          if (coupons.isNotEmpty) ...[
           const SizedBox(height: 20),
           Text('Available for you', style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
           const SizedBox(height: 10),
@@ -76,6 +77,7 @@ class _CouponSheetState extends State<_CouponSheet> {
               padding: const EdgeInsets.only(bottom: 10),
               child: CouponTicket(c, onApply: () => _apply(c.code)),
             ),
+          ],
         ]),
       ),
     );

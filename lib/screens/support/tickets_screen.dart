@@ -40,9 +40,9 @@ class TicketsScreen extends StatelessWidget {
                   onTap: () => context.push(TicketDetailScreen(ticket: t)),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
-                      Flexible(child: Text(t.id, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.bodySmall?.copyWith(fontWeight: FontWeight.w700))),
+                      Flexible(child: Text(t.number.isEmpty ? t.id : t.number, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.bodySmall?.copyWith(fontWeight: FontWeight.w700))),
                       const SizedBox(width: 8),
-                      StatusChip(t.category, context.cs.primary),
+                      Flexible(child: StatusChip(t.category, context.cs.primary)),
                       const Spacer(),
                       StatusChip(label, color),
                     ]),

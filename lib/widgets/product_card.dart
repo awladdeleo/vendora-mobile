@@ -108,7 +108,7 @@ class ProductCard extends StatelessWidget {
                   RatingInline(p.rating, size: 11),
                   const SizedBox(width: 6),
                   Expanded(
-                    child: Text('${compactNumber(p.sold)} sold', maxLines: 1, style: context.tt.bodySmall?.copyWith(fontSize: 11)),
+                    child: Text(p.sold > 0 ? '${compactNumber(p.sold)} sold' : '(${p.reviewCount})', maxLines: 1, style: context.tt.bodySmall?.copyWith(fontSize: 11)),
                   ),
                 ]),
                 const SizedBox(height: 4),
@@ -167,9 +167,11 @@ class ProductListTile extends StatelessWidget {
             if (context.multiVendor && vendor != null) Text(vendor.name, style: context.tt.bodySmall),
             const SizedBox(height: 4),
             Row(children: [
-              RatingInline(p.rating, count: p.reviews.length, size: 12),
-              const SizedBox(width: 8),
-              Text('${compactNumber(p.sold)} sold', style: context.tt.bodySmall),
+              RatingInline(p.rating, count: p.reviewCount, size: 12),
+              if (p.sold > 0) ...[
+                const SizedBox(width: 8),
+                Text('${compactNumber(p.sold)} sold', style: context.tt.bodySmall),
+              ],
             ]),
             const SizedBox(height: 6),
             Row(children: [

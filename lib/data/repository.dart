@@ -1,68 +1,76 @@
-import 'dart:math';
+import 'package:flutter/material.dart';
 
-import 'mock_catalog.dart';
+import '../core/theme.dart';
+import 'api_client.dart';
+import 'catalog.dart';
+import 'json.dart';
 import 'models.dart';
 
-class ApiException implements Exception {
-  final String message;
-  ApiException(this.message);
-  @override
-  String toString() => message;
-}
+export 'api_client.dart' show ApiException;
+export 'catalog.dart';
 
 class OrderDraft {
   final List<CartItem> items;
   final Address address;
   final PaymentMethod payment;
-  final ShippingMethod shippingMethod;
-  final double subtotal;
-  final double shipping;
-  final double discount;
-  final double tax;
   final String? couponCode;
   final String note;
   const OrderDraft({
     required this.items,
     required this.address,
     required this.payment,
-    required this.shippingMethod,
-    required this.subtotal,
-    required this.shipping,
-    required this.discount,
-    required this.tax,
     required this.couponCode,
     required this.note,
   });
 }
 
-/// Contract between the app and the backend.
-///
-/// Implement this with HTTP calls to the Laravel API (see `AppConfig.apiBaseUrl`)
-/// and swap the implementation in `main.dart`. Screens and providers only
-/// depend on this interface.
+/// Where an online payment stands (`GET /checkout/{batch}`).
+enum PaymentState { paid, awaitingPayment, cashOnDelivery, failed }
+
+class PaymentStatus {
+  final PaymentState state;
+  final String? paymentUrl;
+  final List<Order> orders;
+  const PaymentStatus(this.state, this.paymentUrl, this.orders);
+}
+
+/// Contract between the app and the backend. Screens and providers only
+/// depend on this interface; [ApiShopRepository] implements it over HTTP.
 abstract class ShopRepository {
   Future<Catalog> loadCatalog();
+  Future<String> blogContent(BlogPost post);
+  Future<Product?> productDetail(int id, {required int Function(int) topCategoryOf});
 
   // Auth
+  bool get hasSession;
+  set onSessionExpired(void Function()? callback);
   Future<User> login(String email, String password);
   Future<User> register({required String name, required String email, required String phone, required String password});
   Future<User> socialLogin(String provider);
+  Future<User> me();
+  Future<void> logout();
   Future<void> sendPasswordResetCode(String email);
   Future<void> verifyResetCode(String email, String code);
   Future<void> resetPassword(String email, String code, String password);
   Future<User> updateProfile(User user);
   Future<void> changePassword(String current, String next);
 
-  // Checkout & orders
-  Future<Coupon> validateCoupon(String code, {required double subtotal, required Map<int, double> vendorSubtotals});
+  // Locale / currency sent with every call
+  void setLocale(String languageCode);
+  void setCurrency(String code);
+
+  // Cart, checkout & orders
+  Future<CartQuote> quote(List<CartItem> items, {String? couponCode});
+  Future<Coupon> validateCoupon(String code, List<CartItem> items);
   Future<Order> placeOrder(OrderDraft draft);
-  Future<void> confirmPayment(String orderCode);
+  Future<PaymentStatus> paymentStatus(String batch);
   Future<List<Order>> orders();
+  Future<Order> order(String code);
   Future<Order?> trackOrder(String code, String contact);
-  Future<void> cancelOrder(String code, String reason);
+  Future<Order> cancelOrder(String code, String reason);
   Future<RefundRequest> requestRefund({required Order order, required List<OrderItem> items, required String reason, required String details, required int photoCount});
   Future<List<RefundRequest>> refunds();
-  Future<Review> submitReview({required Order order, required OrderItem item, required double rating, required String comment, required int photoCount, required String userName});
+  Future<void> submitReview({required Order order, required OrderItem item, required double rating, required String comment, required int photoCount, required String userName});
 
   // Account
   Future<List<Address>> addresses();
@@ -70,439 +78,433 @@ abstract class ShopRepository {
   Future<void> deleteAddress(String id);
   Future<void> setDefaultAddress(String id);
   Future<List<AppNotification>> notifications();
+  Future<void> markNotificationRead(String id);
+  Future<void> markAllNotificationsRead();
+  Future<void> deleteNotification(String id);
   Future<List<SupportTicket>> tickets();
-  Future<SupportTicket> createTicket({required String subject, required String category, required String priority, String? orderCode, required String message, required String author});
-  Future<void> replyTicket(SupportTicket t, String text, String author);
-  Future<void> setTicketStatus(SupportTicket t, TicketStatus status);
-  Future<TicketMessage?> awaitStaffReply(SupportTicket t);
+  Future<SupportTicket> ticket(String key);
+  Future<SupportTicket> createTicket({required String subject, required String category, required String priority, String? orderCode, required String message});
+  Future<SupportTicket> replyTicket(SupportTicket t, String text);
+  Future<SupportTicket> setTicketStatus(SupportTicket t, TicketStatus status);
   Future<List<Conversation>> conversations();
-  Future<Conversation> sendMessage(int vendorId, String text, {int? productId});
-  Future<ChatMessage?> awaitVendorReply(Conversation c);
+  Future<Conversation> conversation(String key);
+  Future<Conversation> sendMessage(int vendorId, String text, {String? conversationKey});
   Future<void> subscribeNewsletter(String email);
 }
 
-/// In-memory backend used while the Laravel JSON API is being built.
-class MockShopRepository implements ShopRepository {
-  final _rand = Random();
-  late final Catalog _catalog = buildDemoCatalog();
-  final List<Order> _orders = [];
-  final List<RefundRequest> _refunds = [];
-  final List<Address> _addresses = [];
-  final List<AppNotification> _notifications = [];
-  final List<SupportTicket> _tickets = [];
-  final List<Conversation> _conversations = [];
-  bool _seeded = false;
-  String _password = '123456';
+/// The Laravel JSON API (`/api/v1`).
+class ApiShopRepository implements ShopRepository {
+  final ApiClient api;
+  ApiShopRepository(this.api);
 
-  Future<void> _latency([int ms = 450]) => Future.delayed(Duration(milliseconds: ms ~/ 2 + _rand.nextInt(ms ~/ 2)));
+  int _refundDays = 0;
 
-  void _seed() {
-    if (_seeded) return;
-    _seeded = true;
-    final now = DateTime.now();
-    final home = Address(
-      id: 'a1', label: 'Home', name: 'Demo Customer', phone: '+880 1712 345678',
-      line1: 'House 12, Road 5, Block C', area: 'Banani', city: 'Dhaka', zip: '1213', country: 'Bangladesh', isDefault: true,
-    );
-    final office = Address(
-      id: 'a2', label: 'Office', name: 'Demo Customer', phone: '+880 1812 000111',
-      line1: 'Level 9, Tower 2, Gulshan Avenue', area: 'Gulshan 1', city: 'Dhaka', zip: '1212', country: 'Bangladesh',
-    );
-    _addresses.addAll([home, office]);
+  @override
+  bool get hasSession => api.hasToken;
 
-    final p = _catalog.products;
-    OrderItem item(Product pr, int qty) => OrderItem(
-          productId: pr.id, name: pr.name, image: pr.thumbnail, price: pr.salePrice, qty: qty,
-          options: pr.defaultOptions, vendorId: pr.vendorId,
-        );
-    Order mk(String code, int daysAgo, OrderStatus status, List<OrderItem> items, PaymentMethod pm, {bool paid = true}) {
-      final sub = items.fold<double>(0, (s, i) => s + i.total);
-      final flowIdx = OrderStatus.flow.indexOf(status);
-      final hist = <OrderHistory>[];
-      final start = now.subtract(Duration(days: daysAgo));
-      if (status.isTerminal) {
-        hist.add(OrderHistory(OrderStatus.pending, start, 'Order placed'));
-        hist.add(OrderHistory(status, start.add(const Duration(hours: 5)), status == OrderStatus.cancelled ? 'Cancelled by customer: changed my mind' : 'Item returned to seller'));
-      } else {
-        const notes = ['Order placed', 'Seller confirmed your order', 'Packed and ready for pickup', 'Handed over to courier', 'Delivered to customer'];
-        for (var i = 0; i <= flowIdx; i++) {
-          hist.add(OrderHistory(OrderStatus.flow[i], start.add(Duration(hours: i * 18)), notes[i]));
-        }
-      }
-      return Order(
-        code: code, date: start, status: status, items: items, address: home, payment: pm, paid: paid,
-        shippingMethod: ShippingMethod.all.first, subtotal: sub, shipping: sub > 50 ? 0 : 4.99, discount: 0,
-        tax: double.parse((sub * 0.05).toStringAsFixed(2)), history: hist,
-        trackingNumber: flowIdx >= 3 ? 'VND${code.substring(code.length - 6)}BD' : null,
-      );
-    }
+  @override
+  set onSessionExpired(void Function()? callback) => api.onUnauthenticated = callback;
 
-    _orders.addAll([
-      mk('ORD-20261208-4471', 4, OrderStatus.shipped, [item(p[100], 1), item(p[3], 2)], PaymentMethod.all[1]),
-      mk('ORD-20261210-5120', 2, OrderStatus.pending, [item(p[60], 1)], PaymentMethod.all[0], paid: false),
-      mk('ORD-20261121-3318', 21, OrderStatus.delivered, [item(p[120], 1), item(p[45], 1), item(p[150], 3)], PaymentMethod.all[2]),
-      mk('ORD-20261102-2097', 40, OrderStatus.delivered, [item(p[10], 1)], PaymentMethod.all[1]),
-      mk('ORD-20261015-1984', 58, OrderStatus.cancelled, [item(p[80], 1)], PaymentMethod.all[0], paid: false),
-    ]);
-    _orders[3].items.first.reviewed = true;
+  @override
+  void setLocale(String languageCode) => api.locale = languageCode;
 
-    _refunds.add(RefundRequest(
-      id: 'RF-1042', orderCode: _orders[3].code, items: [_orders[3].items.first], reason: 'Item damaged',
-      details: 'The box was crushed and the item has a scratch on the side.', amount: _orders[3].items.first.total,
-      date: now.subtract(const Duration(days: 35)), status: RefundStatus.complete, photoCount: 2,
-    ));
-    _orders[3].items.first.refundRequested = true;
+  @override
+  void setCurrency(String code) => api.currency = code;
 
-    _notifications.addAll([
-      AppNotification(id: 1, title: 'Your order has shipped 🚚', body: 'Order ${_orders[0].code} is on its way. Track it in My Orders.', date: now.subtract(const Duration(hours: 3)), type: NotificationType.order),
-      AppNotification(id: 2, title: 'Mega Flash Sale is live ⚡', body: 'Up to 60% off for the next few hours only. Don\'t miss out!', date: now.subtract(const Duration(hours: 5)), type: NotificationType.promo),
-      AppNotification(id: 3, title: 'New message from TechNest', body: 'Yes, this model supports fast charging up to 45W.', date: now.subtract(const Duration(days: 1)), type: NotificationType.message),
-      AppNotification(id: 4, title: 'Refund completed', body: 'Your refund RF-1042 has been credited to your original payment method.', date: now.subtract(const Duration(days: 30)), type: NotificationType.order, read: true),
-      AppNotification(id: 5, title: 'Welcome to Vendora 🎉', body: 'Use code WELCOME10 to get 10% off your first order.', date: now.subtract(const Duration(days: 60)), type: NotificationType.system, read: true),
-    ]);
-
-    _tickets.add(SupportTicket(
-      id: 'TKT-3021', subject: 'Payment deducted twice', category: 'Payment', priority: 'High', orderCode: _orders[3].code,
-      createdAt: now.subtract(const Duration(days: 38)), status: TicketStatus.closed,
-      messages: [
-        TicketMessage(fromStaff: false, author: 'You', text: 'I was charged twice for my order. Please check.', date: now.subtract(const Duration(days: 38))),
-        TicketMessage(fromStaff: true, author: 'Sarah · Support', text: 'Sorry about that! The duplicate charge was an authorisation hold and has been released. It may take 3-5 days to appear.', date: now.subtract(const Duration(days: 37))),
-      ],
-    ));
-
-    _conversations.add(Conversation(
-      id: 'c1', vendorId: 1, unread: 1,
-      messages: [
-        ChatMessage(fromMe: false, text: 'Hi! Welcome to TechNest. How can we help you today?', date: now.subtract(const Duration(days: 1, hours: 2))),
-        ChatMessage(fromMe: true, text: 'Does this phone support fast charging?', date: now.subtract(const Duration(days: 1, hours: 1))),
-        ChatMessage(fromMe: false, text: 'Yes, this model supports fast charging up to 45W.', date: now.subtract(const Duration(days: 1))),
-      ],
-    ));
-  }
+  static Map<String, dynamic> _map(Map<String, dynamic> res) => asMap(res['data']);
+  static List<dynamic> _list(Map<String, dynamic> res) => asList(res['data']);
 
   // ─── Catalog ────────────────────────────────────────────────────────────
+
+  static const _bannerGradients = [
+    LinearGradient(colors: [Color(0xFF6A4BFF), Color(0xFF9B3BF5)]),
+    LinearGradient(colors: [Color(0xFFFF6B9A), Color(0xFFFF8A4C)]),
+    LinearGradient(colors: [Color(0xFF12B76A), Color(0xFF0E9384)]),
+    LinearGradient(colors: [Color(0xFFF79009), Color(0xFFDC6803)]),
+  ];
+
   @override
   Future<Catalog> loadCatalog() async {
-    await _latency(700);
-    _seed();
-    return _catalog;
+    final config = StoreConfig.fromJson(_map(await api.get('config')));
+    _refundDays = config.refundDays;
+
+    final results = await Future.wait([
+      api.get('home'),
+      api.get('categories'),
+      api.all('brands'),
+      config.multiVendor ? api.all('vendors') : Future.value(const []),
+      api.all('products', query: {'include': 'details,reviews', 'sort': 'latest'}),
+      api.get('flash-sales'),
+      api.get('blogs', query: {'per_page': 30}),
+    ]);
+    final home = _map(results[0] as Map<String, dynamic>);
+
+    // categories: a tree; keep top level with children, index every level
+    final byId = <int, Category>{};
+    final parentOf = <int, int>{};
+    Category readCat(Map<String, dynamic> j, int? parent) {
+      final c = Category.fromJson(j);
+      byId[c.id] = c;
+      if (parent != null) parentOf[c.id] = parent;
+      for (final child in asList(j['children'])) {
+        c.children.add(readCat(asMap(child), c.id));
+      }
+      return c;
+    }
+
+    final categories = _list(results[1] as Map<String, dynamic>).map((j) => readCat(asMap(j), null)).toList();
+    int topOf(int id) {
+      var cur = id;
+      for (var i = 0; i < 10 && parentOf.containsKey(cur); i++) {
+        cur = parentOf[cur]!;
+      }
+      return cur;
+    }
+
+    final brands = (results[2] as List).map((j) => Brand.fromJson(asMap(j))).toList();
+    final vendors = (results[3] as List).map((j) => Vendor.fromJson(asMap(j))).toList();
+    final products = (results[4] as List).map((j) => Product.fromJson(asMap(j), topCategoryOf: topOf, refundDays: _refundDays)).toList();
+
+    // counts the screens show
+    final brandCount = <int, int>{};
+    final vendorCount = <int, int>{};
+    for (final p in products) {
+      if (p.brandId != null) brandCount[p.brandId!] = (brandCount[p.brandId!] ?? 0) + 1;
+      vendorCount[p.vendorId] = (vendorCount[p.vendorId] ?? 0) + 1;
+    }
+    for (final b in brands) {
+      if (b.productCount == 0) b.productCount = brandCount[b.id] ?? 0;
+    }
+    for (final v in vendors) {
+      if (v.productCount == 0) v.productCount = vendorCount[v.id] ?? 0;
+    }
+    final storeVendor = config.storeVendor;
+    if (storeVendor != null) storeVendor.productCount = products.length;
+
+    final flashSales = <FlashSale>[];
+    final flashList = _list(results[5] as Map<String, dynamic>);
+    for (var i = 0; i < flashList.length; i++) {
+      flashSales.add(FlashSale.fromJson(asMap(flashList[i]), i == 0 ? AppColors.saleGradient : _bannerGradients[i % _bannerGradients.length]));
+    }
+
+    final banners = <PromoBanner>[];
+    final homeBanners = asList(home['banners']);
+    for (var i = 0; i < homeBanners.length; i++) {
+      final b = asMap(homeBanners[i]);
+      banners.add(PromoBanner(
+        title: asString(b['title']),
+        subtitle: asString(b['subtitle']),
+        cta: 'Shop now',
+        image: asString(b['image']),
+        gradient: _bannerGradients[i % _bannerGradients.length],
+        action: BannerAction.search,
+        value: '',
+      ));
+    }
+
+    return Catalog(
+      config: config,
+      categories: categories,
+      categoryById: byId,
+      brands: brands,
+      vendors: vendors,
+      products: products,
+      banners: banners,
+      flashSales: flashSales,
+      blogs: _list(results[6] as Map<String, dynamic>).map((j) => BlogPost.fromJson(asMap(j))).toList(),
+      popularSearches: asList(home['popular_searches']).map((e) => asString(e)).where((e) => e.isNotEmpty).toList(),
+    );
+  }
+
+  @override
+  Future<String> blogContent(BlogPost post) async {
+    final j = _map(await api.get('blogs/${post.slug.isEmpty ? post.id : post.slug}'));
+    post.content = plainText(asString(j['content']));
+    return post.content;
+  }
+
+  @override
+  Future<Product?> productDetail(int id, {required int Function(int) topCategoryOf}) async {
+    final j = _map(await api.get('products/$id'));
+    return j.isEmpty ? null : Product.fromJson(j, topCategoryOf: topCategoryOf, refundDays: _refundDays);
   }
 
   // ─── Auth ───────────────────────────────────────────────────────────────
-  @override
-  Future<User> login(String email, String password) async {
-    await _latency(900);
-    if (!email.contains('@')) throw ApiException('Please enter a valid email address.');
-    if (password != _password) throw ApiException('Incorrect email or password. Try the demo password ($_password).');
-    final local = email.split('@').first;
-    final name = email.toLowerCase() == 'demo@vendora.com'
-        ? 'Demo Customer'
-        : local.split(RegExp(r'[._-]')).where((s) => s.isNotEmpty).map((s) => s[0].toUpperCase() + s.substring(1)).join(' ');
-    return User(id: 1, name: name, email: email, phone: '+880 1712 345678');
+
+  User _session(Map<String, dynamic> res) {
+    final d = _map(res);
+    api.setToken(asString(d['token']));
+    return User.fromJson(asMap(d['user']));
   }
 
   @override
-  Future<User> register({required String name, required String email, required String phone, required String password}) async {
-    await _latency(1000);
-    if (email.toLowerCase() == 'taken@vendora.com') throw ApiException('This email is already registered.');
-    _password = password;
-    return User(id: 2, name: name, email: email, phone: phone);
-  }
+  Future<User> login(String email, String password) async =>
+      _session(await api.post('auth/login', {'login': email, 'password': password, 'device_name': 'Vendora app'}));
 
   @override
-  Future<User> socialLogin(String provider) async {
-    await _latency(1100);
-    return User(id: 3, name: 'Demo Customer', email: 'demo.$provider@vendora.com', phone: '');
-  }
+  Future<User> register({required String name, required String email, required String phone, required String password}) async =>
+      _session(await api.post('auth/register', {
+        'name': name,
+        'email': email,
+        if (phone.isNotEmpty) 'phone': phone,
+        'password': password,
+        'password_confirmation': password,
+        'device_name': 'Vendora app',
+      }));
 
   @override
-  Future<void> sendPasswordResetCode(String email) async {
-    await _latency(800);
-    if (!email.contains('@')) throw ApiException('Please enter a valid email address.');
-  }
+  Future<User> socialLogin(String provider) =>
+      throw ApiException('Sign in with ${provider[0].toUpperCase()}${provider.substring(1)} is only available on the website. Please use your email and password.');
 
   @override
-  Future<void> verifyResetCode(String email, String code) async {
-    await _latency(700);
-    if (code != '1234') throw ApiException('Invalid code. Use 1234 in the demo.');
-  }
+  Future<User> me() async => User.fromJson(_map(await api.get('auth/me')));
 
   @override
-  Future<void> resetPassword(String email, String code, String password) async {
-    await _latency(800);
-    _password = password;
-  }
-
-  @override
-  Future<User> updateProfile(User user) async {
-    await _latency(700);
-    return user;
-  }
-
-  @override
-  Future<void> changePassword(String current, String next) async {
-    await _latency(800);
-    if (current != _password) throw ApiException('Current password is incorrect.');
-    _password = next;
-  }
-
-  // ─── Checkout & orders ──────────────────────────────────────────────────
-  @override
-  Future<Coupon> validateCoupon(String code, {required double subtotal, required Map<int, double> vendorSubtotals}) async {
-    await _latency(600);
-    final c = _catalog.coupons.where((c) => c.code.toUpperCase() == code.trim().toUpperCase()).firstOrNull;
-    if (c == null) throw ApiException('Coupon "$code" does not exist.');
-    if (c.expiresAt.isBefore(DateTime.now())) throw ApiException('This coupon has expired.');
-    final base = c.vendorId == null ? subtotal : (vendorSubtotals[c.vendorId] ?? 0);
-    if (c.vendorId != null && base == 0) {
-      throw ApiException('This coupon is only valid for ${_catalog.vendor(c.vendorId!)?.name ?? 'another store'} products.');
+  Future<void> logout() async {
+    try {
+      if (api.hasToken) await api.post('auth/logout');
+    } on ApiException {
+      // already signed out on the server
+    } finally {
+      api.setToken(null);
     }
-    if (base < c.minSpend) throw ApiException('Spend at least \$${c.minSpend.toStringAsFixed(0)} to use this coupon.');
-    return c;
+  }
+
+  @override
+  Future<void> sendPasswordResetCode(String email) => api.post('auth/password/forgot', {'email': email});
+
+  @override
+  Future<void> verifyResetCode(String email, String code) => api.post('auth/password/verify-code', {'email': email, 'code': code});
+
+  @override
+  Future<void> resetPassword(String email, String code, String password) => api.post('auth/password/reset', {
+        'email': email,
+        'code': code,
+        'password': password,
+        'password_confirmation': password,
+      });
+
+  @override
+  Future<User> updateProfile(User user) async => User.fromJson(_map(await api.put('account/profile', {
+        'name': user.name,
+        'email': user.email,
+        'phone': user.phone,
+        if (user.gender != null) 'gender': user.gender,
+        if (user.birthday != null) 'date_of_birth': user.birthday!.toIso8601String().substring(0, 10),
+      })));
+
+  @override
+  Future<void> changePassword(String current, String next) => api.put('account/password', {
+        'current_password': current,
+        'password': next,
+        'password_confirmation': next,
+      });
+
+  // ─── Cart, checkout & orders ────────────────────────────────────────────
+
+  Map<String, dynamic> _lines(List<CartItem> items, [String? coupon]) => {
+        'items': items.map((i) => i.toLine()).toList(),
+        if (coupon != null && coupon.isNotEmpty) 'coupon_code': coupon,
+      };
+
+  @override
+  Future<CartQuote> quote(List<CartItem> items, {String? couponCode}) async =>
+      CartQuote.fromJson(_map(await api.post('cart/quote', _lines(items, couponCode))));
+
+  @override
+  Future<Coupon> validateCoupon(String code, List<CartItem> items) async {
+    final q = _map(await api.post('coupons/validate', _lines(items, code.trim())));
+    final c = asMap(q['coupon']);
+    return Coupon(
+      code: asString(c['code'], code.trim().toUpperCase()),
+      title: asString(c['title'], asString(c['code'], code)),
+      type: CouponType.fixed,
+      value: asDouble(asMap(q['totals'])['discount'], asDouble(c['discount'])),
+      minSpend: 0,
+      expiresAt: asDate(c['expires_at']) ?? DateTime.now().add(const Duration(days: 1)),
+    );
   }
 
   @override
   Future<Order> placeOrder(OrderDraft d) async {
-    await _latency(1200);
-    _seed();
-    final now = DateTime.now();
-    final code = 'ORD-${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}-${1000 + _rand.nextInt(8999)}';
-    final order = Order(
-      code: code,
-      date: now,
-      status: OrderStatus.pending,
-      items: d.items
-          .map((c) => OrderItem(
-                productId: c.product.id, name: c.product.name, image: c.product.thumbnail, price: c.unitPrice,
-                qty: c.qty, options: Map.of(c.options), vendorId: c.product.vendorId,
-              ))
-          .toList(),
-      address: d.address,
-      payment: d.payment,
-      paid: false,
-      shippingMethod: d.shippingMethod,
-      subtotal: d.subtotal,
-      shipping: d.shipping,
-      discount: d.discount,
-      tax: d.tax,
-      couponCode: d.couponCode,
-      note: d.note,
-      history: [OrderHistory(OrderStatus.pending, now, 'Order placed')],
+    final address = d.address;
+    final res = _map(await api.post('checkout', {
+      ..._lines(d.items, d.couponCode),
+      'payment_method': d.payment.id,
+      if (address.id.isNotEmpty && int.tryParse(address.id) != null)
+        'address_id': int.parse(address.id)
+      else
+        'address': {...address.toApi(), 'save': false},
+      if (d.note.trim().isNotEmpty) 'note': d.note.trim(),
+    }));
+    return _checkoutSummary(res, paymentUrl: asString(asMap(res['payment'])['payment_url']));
+  }
+
+  /// One checkout can make one order per shop; the app shows them as one.
+  Order _checkoutSummary(Map<String, dynamic> res, {String? paymentUrl}) {
+    final orders = asList(res['orders']).map((o) => Order.fromJson(asMap(o))).toList();
+    if (orders.isEmpty) throw ApiException('The order could not be placed. Please try again.');
+    final first = orders.first;
+    if (orders.length == 1) {
+      first.paymentUrl = (paymentUrl ?? '').isEmpty ? null : paymentUrl;
+      return first;
+    }
+    final t = asMap(res['totals']);
+    return Order(
+      code: orders.map((o) => o.code).join(', '),
+      batch: asString(res['batch'], first.batch),
+      date: first.date,
+      status: first.status,
+      items: [for (final o in orders) ...o.items],
+      address: first.address,
+      payment: first.payment,
+      paid: orders.every((o) => o.paid),
+      shippingMethod: first.shippingMethod,
+      subtotal: asDouble(t['items']),
+      shipping: asDouble(t['shipping']),
+      discount: asDouble(t['discount']),
+      tax: asDouble(t['tax']),
+      grandTotal: asDouble(t['total']),
+      couponCode: first.couponCode,
+      note: first.note,
+      history: first.history,
+      paymentUrl: (paymentUrl ?? '').isEmpty ? null : paymentUrl,
     );
-    _orders.insert(0, order);
-    _notifications.insert(
-      0,
-      AppNotification(id: now.millisecondsSinceEpoch, title: 'Order placed successfully', body: 'We received your order $code. We\'ll notify you when it ships.', date: now, type: NotificationType.order),
-    );
-    return order;
   }
 
   @override
-  Future<void> confirmPayment(String orderCode) async {
-    await _latency(1500);
-    final o = _orders.firstWhere((o) => o.code == orderCode);
-    o.paid = true;
-    o.status = OrderStatus.confirmed;
-    o.history.add(OrderHistory(OrderStatus.confirmed, DateTime.now(), 'Payment received via ${o.payment.name}'));
+  Future<PaymentStatus> paymentStatus(String batch) async {
+    final res = _map(await api.get('checkout/$batch'));
+    final state = switch (asString(res['status'])) {
+      'paid' => PaymentState.paid,
+      'cash_on_delivery' => PaymentState.cashOnDelivery,
+      'failed' => PaymentState.failed,
+      _ => PaymentState.awaitingPayment,
+    };
+    final url = asString(res['payment_url']);
+    return PaymentStatus(state, url.isEmpty ? null : url, asList(res['orders']).map((o) => Order.fromJson(asMap(o))).toList());
   }
 
   @override
-  Future<List<Order>> orders() async {
-    await _latency();
-    _seed();
-    return List.of(_orders);
-  }
+  Future<List<Order>> orders() async =>
+      (await api.all('orders', perPage: 50, maxPages: 10)).map((o) => Order.fromJson(asMap(o))).toList();
+
+  @override
+  Future<Order> order(String code) async => Order.fromJson(_map(await api.get('orders/${Uri.encodeComponent(code)}')));
 
   @override
   Future<Order?> trackOrder(String code, String contact) async {
-    await _latency(800);
-    _seed();
-    return _orders.where((o) => o.code.toUpperCase() == code.trim().toUpperCase()).firstOrNull;
+    try {
+      final res = _map(await api.get('track-order', query: {'order': code.trim(), 'contact': contact.trim()}));
+      return Order.fromJson(asMap(res['order']));
+    } on ApiException catch (e) {
+      if (e.status == 404) return null;
+      rethrow;
+    }
   }
 
   @override
-  Future<void> cancelOrder(String code, String reason) async {
-    await _latency(800);
-    final o = _orders.firstWhere((o) => o.code == code);
-    if (!o.canCancel) throw ApiException('This order can no longer be cancelled.');
-    o.status = OrderStatus.cancelled;
-    o.history.add(OrderHistory(OrderStatus.cancelled, DateTime.now(), 'Cancelled by customer: $reason'));
-  }
+  Future<Order> cancelOrder(String code, String reason) async =>
+      Order.fromJson(_map(await api.post('orders/${Uri.encodeComponent(code)}/cancel', {'reason': reason})));
 
   @override
   Future<RefundRequest> requestRefund({required Order order, required List<OrderItem> items, required String reason, required String details, required int photoCount}) async {
-    await _latency(1000);
-    for (final i in items) {
-      i.refundRequested = true;
+    RefundRequest? last;
+    final text = [reason, details.trim()].where((s) => s.isNotEmpty).join('\n');
+    for (final item in items) {
+      last = RefundRequest.fromJson(_map(await api.post('order-items/${item.key}/refund', {'reason': text})));
+      item.refundRequested = true;
     }
-    final r = RefundRequest(
-      id: 'RF-${1100 + _refunds.length}', orderCode: order.code, items: items, reason: reason, details: details,
-      amount: items.fold(0, (s, i) => s + i.total), date: DateTime.now(), status: RefundStatus.pending, photoCount: photoCount,
-    );
-    _refunds.insert(0, r);
-    return r;
+    if (last == null) throw ApiException('Choose at least one item.');
+    return last;
   }
 
   @override
-  Future<List<RefundRequest>> refunds() async {
-    await _latency();
-    _seed();
-    return List.of(_refunds);
-  }
+  Future<List<RefundRequest>> refunds() async =>
+      (await api.all('refunds', perPage: 50, maxPages: 10)).map((r) => RefundRequest.fromJson(asMap(r))).toList();
 
   @override
-  Future<Review> submitReview({required Order order, required OrderItem item, required double rating, required String comment, required int photoCount, required String userName}) async {
-    await _latency(900);
+  Future<void> submitReview({required Order order, required OrderItem item, required double rating, required String comment, required int photoCount, required String userName}) async {
+    await api.post('order-items/${item.key}/review', {
+      'product_rating': rating.round().clamp(1, 5),
+      if (comment.trim().isNotEmpty) 'product_review': comment.trim(),
+      'anonymous': userName == 'Anonymous',
+    });
     item.reviewed = true;
-    final r = Review(id: DateTime.now().millisecondsSinceEpoch, userName: userName, rating: rating, comment: comment, date: DateTime.now());
-    final p = _catalog.product(item.productId);
-    if (p != null) {
-      p.reviews.insert(0, r);
-      p.rating = double.parse(((p.rating * (p.reviews.length - 1) + rating) / p.reviews.length).toStringAsFixed(2));
-    }
-    return r;
   }
 
   // ─── Account ────────────────────────────────────────────────────────────
+
   @override
-  Future<List<Address>> addresses() async {
-    await _latency(300);
-    _seed();
-    return List.of(_addresses);
-  }
+  Future<List<Address>> addresses() async => _list(await api.get('addresses')).map((a) => Address.fromJson(asMap(a))).toList();
 
   @override
   Future<Address> saveAddress(Address a) async {
-    await _latency(600);
-    final id = a.id.isEmpty ? 'a${DateTime.now().millisecondsSinceEpoch}' : a.id;
-    final saved = Address(
-      id: id, label: a.label, name: a.name, phone: a.phone, line1: a.line1, area: a.area, city: a.city,
-      zip: a.zip, country: a.country, isDefault: a.isDefault || _addresses.isEmpty,
-    );
-    final i = _addresses.indexWhere((x) => x.id == id);
-    if (saved.isDefault) {
-      for (var k = 0; k < _addresses.length; k++) {
-        _addresses[k] = _addresses[k].copyWith(isDefault: false);
-      }
-    }
-    if (i >= 0) {
-      _addresses[i] = saved;
-    } else {
-      _addresses.add(saved);
-    }
-    return saved;
+    final res = a.id.isEmpty ? await api.post('addresses', a.toApi()) : await api.put('addresses/${a.id}', a.toApi());
+    return Address.fromJson(_map(res));
   }
 
   @override
-  Future<void> deleteAddress(String id) async {
-    await _latency(400);
-    final wasDefault = _addresses.firstWhere((a) => a.id == id).isDefault;
-    _addresses.removeWhere((a) => a.id == id);
-    if (wasDefault && _addresses.isNotEmpty) _addresses[0] = _addresses[0].copyWith(isDefault: true);
+  Future<void> deleteAddress(String id) => api.delete('addresses/$id');
+
+  @override
+  Future<void> setDefaultAddress(String id) => api.post('addresses/$id/default');
+
+  @override
+  Future<List<AppNotification>> notifications() async =>
+      _list(await api.get('notifications', query: {'per_page': 50})).map((n) => AppNotification.fromJson(asMap(n))).toList();
+
+  @override
+  Future<void> markNotificationRead(String id) => api.post('notifications/$id/read');
+
+  @override
+  Future<void> markAllNotificationsRead() => api.post('notifications/read-all');
+
+  @override
+  Future<void> deleteNotification(String id) => api.delete('notifications/$id');
+
+  @override
+  Future<List<SupportTicket>> tickets() async =>
+      (await api.all('support-tickets', perPage: 50, maxPages: 5)).map((t) => SupportTicket.fromJson(asMap(t))).toList();
+
+  @override
+  Future<SupportTicket> ticket(String key) async => SupportTicket.fromJson(_map(await api.get('support-tickets/$key')));
+
+  @override
+  Future<SupportTicket> createTicket({required String subject, required String category, required String priority, String? orderCode, required String message}) async =>
+      SupportTicket.fromJson(_map(await api.post('support-tickets', {
+        'subject': subject,
+        'category': category,
+        'priority': priority,
+        if (orderCode != null && orderCode.isNotEmpty) 'order_key': orderCode,
+        'message': message,
+      })));
+
+  @override
+  Future<SupportTicket> replyTicket(SupportTicket t, String text) async =>
+      SupportTicket.fromJson(_map(await api.post('support-tickets/${t.id}/reply', {'message': text})));
+
+  @override
+  Future<SupportTicket> setTicketStatus(SupportTicket t, TicketStatus status) async {
+    final action = status == TicketStatus.closed ? 'close' : 'reopen';
+    return SupportTicket.fromJson(_map(await api.post('support-tickets/${t.id}/$action')));
   }
 
   @override
-  Future<void> setDefaultAddress(String id) async {
-    await _latency(300);
-    for (var k = 0; k < _addresses.length; k++) {
-      _addresses[k] = _addresses[k].copyWith(isDefault: _addresses[k].id == id);
-    }
+  Future<List<Conversation>> conversations() async =>
+      (await api.all('conversations', perPage: 50, maxPages: 5)).map((c) => Conversation.fromJson(asMap(c))).toList();
+
+  @override
+  Future<Conversation> conversation(String key) async => Conversation.fromJson(_map(await api.get('conversations/$key')));
+
+  @override
+  Future<Conversation> sendMessage(int vendorId, String text, {String? conversationKey}) async {
+    final res = conversationKey != null && conversationKey.isNotEmpty
+        ? await api.post('conversations/$conversationKey/messages', {'message': text})
+        : await api.post('conversations', {'vendor_id': vendorId, 'message': text});
+    return Conversation.fromJson(_map(res));
   }
 
   @override
-  Future<List<AppNotification>> notifications() async {
-    await _latency(300);
-    _seed();
-    return _notifications;
-  }
-
-  @override
-  Future<List<SupportTicket>> tickets() async {
-    await _latency(300);
-    _seed();
-    return _tickets;
-  }
-
-  @override
-  Future<SupportTicket> createTicket({required String subject, required String category, required String priority, String? orderCode, required String message, required String author}) async {
-    await _latency(900);
-    final t = SupportTicket(
-      id: 'TKT-${3100 + _tickets.length}', subject: subject, category: category, priority: priority, orderCode: orderCode,
-      createdAt: DateTime.now(), status: TicketStatus.open,
-      messages: [TicketMessage(fromStaff: false, author: author, text: message, date: DateTime.now())],
-    );
-    _tickets.insert(0, t);
-    return t;
-  }
-
-  @override
-  Future<void> replyTicket(SupportTicket t, String text, String author) async {
-    await _latency(400);
-    t.messages.add(TicketMessage(fromStaff: false, author: author, text: text, date: DateTime.now()));
-    t.status = TicketStatus.open;
-  }
-
-  @override
-  Future<void> setTicketStatus(SupportTicket t, TicketStatus status) async {
-    await _latency(500);
-    t.status = status;
-  }
-
-  @override
-  Future<TicketMessage?> awaitStaffReply(SupportTicket t) async {
-    await Future.delayed(const Duration(seconds: 3));
-    if (t.status == TicketStatus.closed) return null;
-    final m = TicketMessage(
-      fromStaff: true,
-      author: 'Sarah · Support',
-      text: 'Thanks for reaching out! We\'ve received your message and a specialist is looking into it. We\'ll update this ticket shortly.',
-      date: DateTime.now(),
-    );
-    t.messages.add(m);
-    t.status = TicketStatus.answered;
-    return m;
-  }
-
-  @override
-  Future<List<Conversation>> conversations() async {
-    await _latency(300);
-    _seed();
-    return _conversations;
-  }
-
-  @override
-  Future<Conversation> sendMessage(int vendorId, String text, {int? productId}) async {
-    await _latency(250);
-    var c = _conversations.where((c) => c.vendorId == vendorId).firstOrNull;
-    if (c == null) {
-      c = Conversation(id: 'c${DateTime.now().millisecondsSinceEpoch}', vendorId: vendorId, messages: []);
-      _conversations.insert(0, c);
-    } else {
-      _conversations
-        ..remove(c)
-        ..insert(0, c);
-    }
-    c.messages.add(ChatMessage(fromMe: true, text: text, date: DateTime.now(), productId: productId));
-    return c;
-  }
-
-  @override
-  Future<ChatMessage?> awaitVendorReply(Conversation c) async {
-    await Future.delayed(const Duration(milliseconds: 2200));
-    const replies = [
-      'Thanks for your message! Let me check that for you.',
-      'Yes, it\'s in stock and ships within 24 hours.',
-      'Great question — this comes with an official warranty.',
-      'We can offer free shipping if you order 2 or more items.',
-    ];
-    final m = ChatMessage(fromMe: false, text: replies[_rand.nextInt(replies.length)], date: DateTime.now());
-    c.messages.add(m);
-    return m;
-  }
-
-  @override
-  Future<void> subscribeNewsletter(String email) async {
-    await _latency(600);
-    if (!email.contains('@')) throw ApiException('Please enter a valid email address.');
-  }
+  Future<void> subscribeNewsletter(String email) => api.post('newsletter', {'email': email});
 }

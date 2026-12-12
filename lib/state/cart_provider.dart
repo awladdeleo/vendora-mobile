@@ -4,8 +4,6 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../core/config.dart';
-import '../data/mock_catalog.dart';
 import '../data/models.dart';
 import '../data/repository.dart';
 
@@ -16,6 +14,8 @@ class CartTotals {
   final double tax;
   final int shipments;
   final bool freeShippingApplied;
+  final bool fromServer;
+  final double? serverTotal;
   const CartTotals({
     required this.subtotal,
     required this.shipping,
@@ -23,10 +23,15 @@ class CartTotals {
     required this.tax,
     required this.shipments,
     required this.freeShippingApplied,
+    this.fromServer = false,
+    this.serverTotal,
   });
-  double get total => max(0, subtotal + shipping + tax - discount);
+  double get total => serverTotal ?? max(0, subtotal + shipping + tax - discount);
 }
 
+/// The cart lives on the device; the server prices it (`POST /cart/quote`)
+/// for checkout. Until a quote arrives the totals are a local estimate from
+/// each product's delivery charge and tax rate.
 class CartProvider extends ChangeNotifier {
   final ShopRepository _repo;
   final SharedPreferences _prefs;
@@ -34,6 +39,11 @@ class CartProvider extends ChangeNotifier {
 
   final List<CartItem> items = [];
   Coupon? coupon;
+
+  /// The server's price for the current selection (null when out of date).
+  CartQuote? quote;
+  bool quoting = false;
+  String? quoteError;
 
   int get count => items.fold(0, (s, i) => s + i.qty);
   bool get isEmpty => items.isEmpty;
@@ -45,15 +55,23 @@ class CartProvider extends ChangeNotifier {
     if (items.isNotEmpty) return;
     final raw = _prefs.getString('cart');
     if (raw == null) return;
-    for (final j in (jsonDecode(raw) as List)) {
-      final p = catalog.product(j['id']);
-      if (p == null) continue;
-      items.add(CartItem(product: p, qty: j['qty'], options: Map<String, String>.from(j['options']), selected: j['selected'] ?? true));
+    try {
+      for (final j in (jsonDecode(raw) as List)) {
+        final p = catalog.product(j['id']);
+        if (p == null) continue;
+        final options = Map<String, String>.from(j['options']);
+        // a saved choice the product no longer offers falls back to the default
+        final valid = !p.isVariable || p.variationFor(options) != null;
+        items.add(CartItem(product: p, qty: j['qty'], options: valid ? options : p.defaultOptions, selected: j['selected'] ?? true));
+      }
+    } catch (_) {
+      _prefs.remove('cart');
     }
     notifyListeners();
   }
 
   void _save() {
+    quote = null;
     _prefs.setString('cart', jsonEncode(items.map((i) => i.toJson()).toList()));
     notifyListeners();
   }
@@ -66,30 +84,34 @@ class CartProvider extends ChangeNotifier {
     final probe = CartItem(product: p, qty: qty, options: opts);
     final existing = items.where((i) => i.key == probe.key).firstOrNull;
     final newQty = (existing?.qty ?? 0) + qty;
-    if (newQty > p.stock) return false;
+    if (newQty > p.stockFor(opts)) return false;
+    if (p.maxOrderQty != null && newQty > p.maxOrderQty!) return false;
     if (existing != null) {
       existing.qty = newQty;
       existing.selected = true;
     } else {
       items.insert(0, probe);
     }
+    _couponChanged();
     _save();
     return true;
   }
+
+  int maxQty(CartItem item) => min(item.stock, item.product.maxOrderQty ?? 1000);
 
   void setQty(CartItem item, int qty) {
     if (qty <= 0) {
       remove(item);
       return;
     }
-    item.qty = min(qty, item.product.stock);
-    _revalidateCoupon();
+    item.qty = min(qty, maxQty(item));
+    _couponChanged();
     _save();
   }
 
   void remove(CartItem item) {
     items.remove(item);
-    _revalidateCoupon();
+    _couponChanged();
     _save();
   }
 
@@ -100,7 +122,7 @@ class CartProvider extends ChangeNotifier {
 
   void toggle(CartItem item) {
     item.selected = !item.selected;
-    _revalidateCoupon();
+    _couponChanged();
     _save();
   }
 
@@ -108,7 +130,7 @@ class CartProvider extends ChangeNotifier {
     for (final i in items) {
       i.selected = v;
     }
-    _revalidateCoupon();
+    _couponChanged();
     _save();
   }
 
@@ -117,7 +139,7 @@ class CartProvider extends ChangeNotifier {
     for (final i in items) {
       i.selected = i.product.id == productId;
     }
-    _revalidateCoupon();
+    _couponChanged();
     _save();
   }
 
@@ -146,68 +168,88 @@ class CartProvider extends ChangeNotifier {
     return out;
   }
 
-  Map<int, double> vendorSubtotals() {
-    final out = <int, double>{};
-    for (final i in selected) {
-      out[i.product.vendorId] = (out[i.product.vendorId] ?? 0) + i.total;
-    }
-    return out;
-  }
-
   double get selectedSubtotal => selected.fold(0, (s, i) => s + i.total);
 
-  double get savings => selected.fold(0, (s, i) => s + (i.product.originalPrice(options: i.options) - i.unitPrice) * i.qty);
+  double get savings => selected.fold(0, (s, i) => s + max(0, i.product.originalPrice(options: i.options) - i.unitPrice) * i.qty);
 
+  /// Server totals when a fresh quote exists, otherwise a local estimate.
   CartTotals totals({required bool multiVendor, ShippingMethod? shippingMethod}) {
-    final method = shippingMethod ?? ShippingMethod.all.first;
     final g = groups(multiVendor: multiVendor, onlySelected: true);
-    final subtotal = selectedSubtotal;
+    final q = quote;
+    if (q != null) {
+      return CartTotals(
+        subtotal: q.subtotal,
+        shipping: q.shipping,
+        discount: q.discount,
+        tax: q.tax,
+        shipments: g.length,
+        freeShippingApplied: false,
+        fromServer: true,
+        serverTotal: q.total,
+      );
+    }
     var shipping = 0.0;
-    for (final items in g.values) {
-      final groupTotal = items.fold<double>(0, (s, i) => s + i.total);
-      final allFree = items.every((i) => i.product.freeShipping);
-      if (method.id == 'pickup') continue;
-      if (method.id == 'standard' && (groupTotal >= AppConfig.freeShippingThreshold || allFree)) continue;
-      shipping += method.fee;
+    var tax = 0.0;
+    for (final i in selected) {
+      final p = i.product;
+      if (!p.freeShipping) shipping += p.shippingPerItem ? p.shippingCharge * i.qty : p.shippingCharge;
+      tax += i.total * p.taxRate / 100;
     }
-    var discount = 0.0;
-    var freeShip = false;
-    final c = coupon;
-    if (c != null) {
-      final base = c.vendorId == null ? subtotal : (vendorSubtotals()[c.vendorId] ?? 0);
-      switch (c.type) {
-        case CouponType.percent:
-          discount = base * c.value / 100;
-          if (c.maxDiscount != null) discount = min(discount, c.maxDiscount!);
-        case CouponType.fixed:
-          discount = min(c.value, base);
-        case CouponType.freeShipping:
-          freeShip = true;
-          shipping = 0;
-      }
+    final subtotal = selectedSubtotal;
+    final discount = min(coupon?.value ?? 0.0, subtotal);
+    return CartTotals(
+      subtotal: subtotal,
+      shipping: shipping,
+      discount: discount,
+      tax: double.parse(tax.toStringAsFixed(2)),
+      shipments: g.length,
+      freeShippingApplied: false,
+    );
+  }
+
+  /// Asks the server for the exact price of the selected lines.
+  Future<CartQuote?> refreshQuote() async {
+    final lines = selected;
+    if (lines.isEmpty) {
+      quote = null;
+      notifyListeners();
+      return null;
     }
-    final tax = double.parse((max(0.0, subtotal - discount) * AppConfig.vatRate).toStringAsFixed(2));
-    return CartTotals(subtotal: subtotal, shipping: shipping, discount: discount, tax: tax, shipments: g.length, freeShippingApplied: freeShip);
+    quoting = true;
+    quoteError = null;
+    notifyListeners();
+    try {
+      final q = await _repo.quote(lines, couponCode: coupon?.code);
+      if (q.couponError != null && coupon != null) coupon = null;
+      quote = q;
+    } on ApiException catch (e) {
+      quoteError = e.message;
+      quote = null;
+    }
+    quoting = false;
+    notifyListeners();
+    return quote;
   }
 
   // ─── Coupons ────────────────────────────────────────────────────────────
   Future<Coupon> applyCoupon(String code) async {
-    final c = await _repo.validateCoupon(code, subtotal: selectedSubtotal, vendorSubtotals: vendorSubtotals());
+    final c = await _repo.validateCoupon(code, selected);
     coupon = c;
+    quote = null;
     notifyListeners();
     return c;
   }
 
   void removeCoupon() {
     coupon = null;
+    quote = null;
     notifyListeners();
   }
 
-  void _revalidateCoupon() {
-    final c = coupon;
-    if (c == null) return;
-    final base = c.vendorId == null ? selectedSubtotal : (vendorSubtotals()[c.vendorId] ?? 0);
-    if (base < c.minSpend || base == 0) coupon = null;
+  /// The discount was priced for the old selection; drop it so it is
+  /// applied again (the server re-checks it at checkout anyway).
+  void _couponChanged() {
+    if (coupon != null && selected.isEmpty) coupon = null;
   }
 
   /// Removes purchased items after a successful order.

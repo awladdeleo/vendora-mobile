@@ -123,7 +123,7 @@ class _FlashRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final f = p.flash;
-    final ratio = f == null ? 0.0 : f.sold / f.totalStock;
+    final ratio = f == null || f.totalStock == 0 ? 0.0 : f.sold / f.totalStock;
     return AppCard(
       padding: const EdgeInsets.all(10),
       onTap: () => context.push(ProductDetailScreen(product: p)),
@@ -139,7 +139,8 @@ class _FlashRow extends StatelessWidget {
             const SizedBox(height: 6),
             PriceRow(price: p.salePrice, original: p.price, fontSize: 17),
             const SizedBox(height: 8),
-            if (f != null)
+            // the store doesn't cap flash-sale stock: no "claimed" bar
+            if (f != null && f.totalStock > 0)
               Row(children: [
                 Expanded(
                   child: ClipRRect(

@@ -1,0 +1,231 @@
+{
+ "user": {
+  "id": 2,
+  "name": "Test Customer",
+  "first_name": "Test",
+  "last_name": "Customer",
+  "username": "testcustomer",
+  "email": "customer@example.com",
+  "phone": "01700000000",
+  "gender": "Male",
+  "date_of_birth": "1992-01-14",
+  "avatar": null,
+  "email_verified": false,
+  "newsletter": false,
+  "created_at": "2026-12-12T01:10:46+06:00"
+ },
+ "order": {
+  "key": "#E0000001",
+  "number": "#E0000001",
+  "batch": "8bfa7c30-009c-433f-9421-9e2c117cb48d",
+  "date": "2026-09-13T13:57:00+06:00",
+  "status": "Delivered",
+  "payment_status": "Paid",
+  "payment_method": "bkash",
+  "payment_method_title": "bKash",
+  "currency": {
+   "code": "BDT",
+   "symbol": "TK",
+   "exchange_rate": 1
+  },
+  "totals": {
+   "items": 9330,
+   "discount": 0,
+   "shipping": 0,
+   "tax": 933,
+   "total": 10263
+  },
+  "coupon_code": null,
+  "note": null,
+  "cancel_reason": null,
+  "can_cancel": false,
+  "vendor": {
+   "id": 16,
+   "name": "Shohoj Supply",
+   "slug": "shohoj-supply"
+  },
+  "items_count": 3,
+  "items": [
+   {
+    "key": "ITM-0000001",
+    "product_id": 86,
+    "product_slug": "skinpure-deep-cleansing-facial-wash",
+    "name": "SkinPure Deep Cleansing Facial Wash",
+    "variation_id": null,
+    "variation_name": null,
+    "thumbnail": "http://127.0.0.1:8001/media/product_images/SkinPure Deep Cleansing Facial Wash-2.png",
+    "sku": null,
+    "quantity": 3,
+    "price": 3110,
+    "discount": 0,
+    "tax": 933,
+    "shipping": 0,
+    "total": 10263,
+    "status": "Delivered",
+    "cancel_reason": null,
+    "vendor_id": 16,
+    "reviewed": false,
+    "refund": null,
+    "can_review": true,
+    "can_refund": false
+   }
+  ],
+  "address": {
+   "id": 1,
+   "title": "Home",
+   "address": "House 10, Road 1, Dhanmondi, Dhaka",
+   "country": "Bangladesh",
+   "postal_code": "1209",
+   "phone": "01700000000",
+   "is_default": false
+  },
+  "shipment": {
+   "status": "Delivered",
+   "courier": null,
+   "tracking_id": "TRK0000001",
+   "tracking_link": null,
+   "estimated_at": "2026-09-17 04:11:00",
+   "delivered_at": "2026-09-17 05:11:00"
+  },
+  "history": [
+   {
+    "action": "Processing",
+    "description": "Thank you for shopping at E-Bazar! Your order is pending.",
+    "date": "2026-09-13T13:57:00+06:00"
+   },
+   {
+    "action": "Payment Confirm",
+    "description": "Payment is Paid (Total amount is 10263)",
+    "date": "2026-09-13T13:57:00+06:00"
+   },
+   {
+    "action": "Payment Confirm",
+    "description": "Payment has been paid (Total paid amount is 10,263.00  TK ) (Paid with bKash)",
+    "date": "2026-09-13T14:11:00+06:00"
+   },
+   {
+    "action": "Processing",
+    "description": "Order item ITM-0000001 has been confirmed",
+    "date": "2026-09-13T15:11:00+06:00"
+   },
+   {
+    "action": "Processing",
+    "description": "Your package is ready to ship",
+    "date": "2026-09-14T04:11:00+06:00"
+   },
+   {
+    "action": "Shipped",
+    "description": "Your package is on the way",
+    "date": "2026-09-16T02:11:00+06:00"
+   },
+   {
+    "action": "Delivered",
+    "description": "Your package has been delivered",
+    "date": "2026-09-17T05:11:00+06:00"
+   }
+  ],
+  "delivered_at": "2026-09-17T05:11:00+06:00",
+  "invoice_url": "http://127.0.0.1:8001/api/v1/orders/%23E0000001/invoice"
+ },
+ "address": {
+  "id": 1,
+  "title": "Home",
+  "address": "House 10, Road 1, Dhanmondi, Dhaka",
+  "country": "Bangladesh",
+  "postal_code": "1209",
+  "phone": "01700000000",
+  "is_default": true
+ },
+ "ticket": {
+  "key": "WFXB2Chj4lFU",
+  "number": "TKT-ECFA02BC",
+  "subject": "My order has not arrived yet",
+  "category": "shipping",
+  "category_label": "Shipping & Delivery",
+  "priority": "high",
+  "priority_label": "High",
+  "status": "answered",
+  "status_label": "Answered",
+  "order_id": 90,
+  "messages": [
+   {
+    "id": 1,
+    "message": "It has been 6 days since I ordered. The tracking page has not changed for 3 days.",
+    "from_staff": false,
+    "author": "Customer User",
+    "attachments": [],
+    "created_at": "2026-11-22T10:15:00+06:00"
+   },
+   {
+    "id": 2,
+    "message": "Sorry for the delay. The courier had a backlog in your area; your parcel is out for delivery today.",
+    "from_staff": true,
+    "author": "Support",
+    "attachments": [],
+    "created_at": "2026-11-22T13:15:00+06:00"
+   }
+  ],
+  "last_reply_at": "2026-11-22T13:15:00+06:00",
+  "closed_at": null,
+  "created_at": "2026-11-22T10:15:00+06:00"
+ },
+ "conversation": {
+  "key": "vZLbiad4igYE",
+  "subject": "Size question",
+  "status": "open",
+  "vendor": {
+   "id": 1,
+   "name": "Best_Seller",
+   "slug": "best-seller",
+   "logo": "http://127.0.0.1:8001/media/seeder_data/vendor_logo/Best_Seller.png"
+  },
+  "messages": [
+   {
+    "id": 1,
+    "message": "Hi, is the Large size true to fit? I usually wear a medium.",
+    "from_me": true,
+    "sender": null,
+    "is_read": true,
+    "created_at": "2026-11-30T14:30:00+06:00"
+   },
+   {
+    "id": 2,
+    "message": "Hello! It runs a little small, so Large should fit you well.",
+    "from_me": false,
+    "sender": null,
+    "is_read": false,
+    "created_at": "2026-11-30T15:15:00+06:00"
+   }
+  ],
+  "last_reply_at": "2026-11-30T15:15:00+06:00",
+  "created_at": "2026-11-30T14:30:00+06:00",
+  "unread_count": 1
+ },
+ "refund": {
+  "id": 1,
+  "status": "Pending",
+  "reason": "The product arrived damaged.",
+  "amount": null,
+  "currency": {
+   "code": "BDT",
+   "symbol": "TK",
+   "exchange_rate": 1
+  },
+  "admin_notes": null,
+  "photos_count": 0,
+  "order_key": null,
+  "item": null,
+  "processed_at": null,
+  "created_at": "2026-12-12T01:11:19+06:00"
+ },
+ "notification": {
+  "id": "9b1d2c4e-0000-4000-8000-000000000001",
+  "type": "order",
+  "title": "Order shipped",
+  "body": "Your order is on the way.",
+  "url": null,
+  "tone": "info",
+  "read": false,
+  "created_at": "2026-12-10T10:00:00+06:00"
+ }
+}

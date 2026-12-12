@@ -98,10 +98,8 @@ class _ChatScreenState extends State<ChatScreen> {
   void initState() {
     super.initState();
     final account = context.read<AccountProvider>();
-    account.load().then((_) {
-      final c = account.conversationWith(widget.vendor.id);
-      if (c != null) account.markConversationRead(c);
-    });
+    // load the whole thread (the list only has the last message); marks it read
+    account.load().then((_) => account.openConversation(widget.vendor.id)).catchError((_) => null);
   }
 
   @override
@@ -114,9 +112,16 @@ class _ChatScreenState extends State<ChatScreen> {
     final text = (preset ?? _ctrl.text).trim();
     if (text.isEmpty) return;
     _ctrl.clear();
-    final pid = _attached?.id;
+    final product = _attached;
     setState(() => _attached = null);
-    await context.read<AccountProvider>().sendMessage(widget.vendor.id, text, productId: pid);
+    // the chat API takes text: mention the product the customer asks about
+    final body = product == null ? text : '$text\n\nAbout: ${product.name}';
+    try {
+      await context.read<AccountProvider>().sendMessage(widget.vendor.id, body);
+    } catch (e) {
+      _ctrl.text = text;
+      if (mounted) context.snack(e.toString(), error: true);
+    }
   }
 
   @override
@@ -126,7 +131,6 @@ class _ChatScreenState extends State<ChatScreen> {
     final v = widget.vendor;
     final convo = account.conversationWith(v.id);
     final msgs = convo?.messages ?? const <ChatMessage>[];
-    final typing = account.vendorTyping(v.id);
 
     return Scaffold(
       appBar: AppBar(
@@ -139,7 +143,7 @@ class _ChatScreenState extends State<ChatScreen> {
             Flexible(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(v.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                Text(typing ? 'typing…' : 'Usually replies within an hour',
+                Text('Replies appear here and in your notifications',
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.bodySmall?.copyWith(fontSize: 11)),
               ]),
             ),
@@ -148,7 +152,7 @@ class _ChatScreenState extends State<ChatScreen> {
       ),
       body: Column(children: [
         Expanded(
-          child: msgs.isEmpty && !typing
+          child: msgs.isEmpty
               ? EmptyState(
                   icon: Icons.chat_bubble_outline,
                   title: 'Say hello to ${v.name}',
@@ -157,20 +161,9 @@ class _ChatScreenState extends State<ChatScreen> {
               : ListView.builder(
                   reverse: true,
                   padding: const EdgeInsets.all(16),
-                  itemCount: msgs.length + (typing ? 1 : 0),
+                  itemCount: msgs.length,
                   itemBuilder: (_, i) {
-                    if (typing && i == 0) {
-                      return Align(
-                        alignment: Alignment.centerLeft,
-                        child: Container(
-                          margin: const EdgeInsets.symmetric(vertical: 4),
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                          decoration: BoxDecoration(color: context.cs.surface, borderRadius: BorderRadius.circular(2), border: Border.all(color: context.cs.outline)),
-                          child: const Text('•••', style: TextStyle(letterSpacing: 3, fontWeight: FontWeight.w900)),
-                        ),
-                      );
-                    }
-                    final m = msgs[msgs.length - 1 - (i - (typing ? 1 : 0))];
+                    final m = msgs[msgs.length - 1 - i];
                     final p = m.productId == null ? null : cat.product(m.productId!);
                     return Column(crossAxisAlignment: m.fromMe ? CrossAxisAlignment.end : CrossAxisAlignment.start, children: [
                       if (p != null) _ProductChip(p),

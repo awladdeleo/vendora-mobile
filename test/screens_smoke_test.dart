@@ -53,6 +53,8 @@ import 'package:vendora/state/order_provider.dart';
 import 'package:vendora/state/settings_provider.dart';
 import 'package:vendora/state/wishlist_provider.dart';
 
+import 'fake_api.dart';
+
 void main() {
   for (final (dark, w) in [(false, 390.0), (true, 390.0), (false, 360.0), (true, 1280.0)]) {
     testWidgets('screens render without errors (dark: $dark, width: $w)', (tester) async {
@@ -61,7 +63,10 @@ void main() {
       addTearDown(tester.view.reset);
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
-      final repo = MockShopRepository();
+      late final FakeApi fake;
+      await tester.runAsync(() async => fake = await FakeApi.create());
+      final repo = fake.repo;
+      final settings = SettingsProvider(prefs, repo);
       final catalog = CatalogProvider(repo);
       final cart = CartProvider(repo, prefs);
       final auth = AuthProvider(repo, prefs);
@@ -69,19 +74,21 @@ void main() {
       final account = AccountProvider(repo, prefs);
       await tester.runAsync(() async {
         await catalog.load();
-        await auth.login('demo@vendora.com', '123456');
+        expect(catalog.error, isNull);
+        settings.applyConfig(catalog.store);
+        await auth.login('customer@example.com', 'secret123');
         await orders.load();
         await account.load();
       });
       final c = catalog.c;
       cart.add(c.products[3]);
-      cart.add(c.products[100], qty: 2);
+      cart.add(c.products[10], qty: 2);
 
       Future<void> show(Widget w) async {
         await tester.pumpWidget(MultiProvider(
           providers: [
             Provider<ShopRepository>.value(value: repo),
-            ChangeNotifierProvider(create: (_) => SettingsProvider(prefs)),
+            ChangeNotifierProvider.value(value: settings),
             ChangeNotifierProvider.value(value: auth),
             ChangeNotifierProvider.value(value: catalog),
             ChangeNotifierProvider.value(value: cart),
@@ -97,22 +104,22 @@ void main() {
         expect(err, isNull, reason: '${w.runtimeType}');
       }
 
-      final p = c.products.firstWhere((p) => p.options.isNotEmpty && p.flash != null, orElse: () => c.products.first);
+      final p = c.products.firstWhere((p) => p.options.isNotEmpty, orElse: () => c.products.first);
+      final o = orders.orders.first;
       await show(const HomeScreen());
       await show(const CategoriesScreen());
       await show(const StoresScreen());
       await show(StoreDetailScreen(vendor: c.vendors.first));
       await show(ProductDetailScreen(product: p));
-      await show(ProductDetailScreen(product: c.products.firstWhere((x) => x.wholesale.isNotEmpty)));
-      await show(ProductListScreen(query: ProductQuery(title: 'Electronics', categoryId: 1)));
+      await show(ProductDetailScreen(product: c.products.firstWhere((x) => x.flash != null, orElse: () => c.products.last)));
+      await show(ProductListScreen(query: ProductQuery(title: 'Electronics', categoryId: c.categories.first.id)));
       await show(FlashSaleScreen(sale: c.flashSales.first));
       await show(const FlashSalesScreen());
       await show(const CouponsScreen());
       await show(const CartScreen());
       await show(const CheckoutScreen());
       await show(const OrdersScreen());
-      await show(OrderDetailScreen(order: orders.orders.first));
-      await show(OrderDetailScreen(order: orders.orders[2]));
+      await show(OrderDetailScreen(order: o));
       await show(const AccountScreen());
       await show(const CompareScreen());
       await show(const MainShell());
@@ -137,12 +144,12 @@ void main() {
       await show(BlogDetailScreen(post: c.blogs.first));
       await show(const StaticPageScreen(page: StaticPage.faq));
       await show(const TrackOrderScreen());
-      await show(InvoiceScreen(order: orders.orders.first));
-      await show(RefundRequestScreen(order: orders.orders[2]));
+      await show(InvoiceScreen(order: o));
+      await show(RefundRequestScreen(order: o));
       await show(const RefundsScreen());
-      await show(WriteReviewScreen(order: orders.orders[2], item: orders.orders[2].items.first));
-      await show(PaymentScreen(order: orders.orders.first));
-      await show(OrderSuccessScreen(order: orders.orders.first));
+      await show(WriteReviewScreen(order: o, item: o.items.first));
+      await show(PaymentScreen(order: o));
+      await show(OrderSuccessScreen(order: o));
       await tester.pumpWidget(const SizedBox()); // dispose timers
     });
   }

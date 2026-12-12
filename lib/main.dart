@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
+import 'data/api_client.dart';
 import 'data/repository.dart';
 import 'state/account_provider.dart';
 import 'state/auth_provider.dart';
@@ -16,14 +17,14 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
 
-  // Swap for an HTTP implementation once the Laravel API is ready.
-  final ShopRepository repo = MockShopRepository();
+  // The Laravel API (see AppConfig.apiBaseUrl / --dart-define=API_BASE_URL).
+  final ShopRepository repo = ApiShopRepository(ApiClient(prefs));
 
   runApp(
     MultiProvider(
       providers: [
         Provider<ShopRepository>.value(value: repo),
-        ChangeNotifierProvider(create: (_) => SettingsProvider(prefs)),
+        ChangeNotifierProvider(create: (_) => SettingsProvider(prefs, repo)),
         ChangeNotifierProvider(create: (_) => AuthProvider(repo, prefs)),
         ChangeNotifierProvider(create: (_) => CatalogProvider(repo)),
         ChangeNotifierProvider(create: (_) => CartProvider(repo, prefs)),
