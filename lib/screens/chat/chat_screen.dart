@@ -1,0 +1,228 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/utils.dart';
+import '../../data/models.dart';
+import '../../state/account_provider.dart';
+import '../../state/catalog_provider.dart';
+import '../../widgets/common.dart';
+import '../product/product_detail_screen.dart';
+import '../store/store_detail_screen.dart';
+
+class ChatBubble extends StatelessWidget {
+  final String text;
+  final bool mine;
+  final DateTime time;
+  final String? author;
+  const ChatBubble({super.key, required this.text, required this.mine, required this.time, this.author});
+  @override
+  Widget build(BuildContext context) => Align(
+        alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: context.width * 0.75 > 480 ? 480 : context.width * 0.75),
+          child: Container(
+            margin: const EdgeInsets.symmetric(vertical: 4),
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+            decoration: BoxDecoration(
+              color: mine ? context.cs.primary : context.cs.surface,
+              border: mine ? null : Border.all(color: context.cs.outline),
+              borderRadius: BorderRadius.only(
+                topLeft: const Radius.circular(2),
+                topRight: const Radius.circular(2),
+                bottomLeft: Radius.circular(2),
+                bottomRight: Radius.circular(2),
+              ),
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if (author != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 2),
+                  child: Text(author!, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: context.cs.primary)),
+                ),
+              Text(text, style: TextStyle(color: mine ? Colors.white : context.cs.onSurface, height: 1.35)),
+              const SizedBox(height: 2),
+              Align(
+                alignment: Alignment.bottomRight,
+                child: Text(fmtTime(time), style: TextStyle(fontSize: 10, color: mine ? Colors.white70 : context.cs.onSurfaceVariant)),
+              ),
+            ]),
+          ),
+        ),
+      );
+}
+
+class ChatInput extends StatelessWidget {
+  final TextEditingController controller;
+  final VoidCallback onSend;
+  final String hint;
+  const ChatInput({super.key, required this.controller, required this.onSend, this.hint = 'Type a message…'});
+  @override
+  Widget build(BuildContext context) => SafeArea(
+        top: false,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+          decoration: BoxDecoration(color: context.cs.surface, border: Border(top: BorderSide(color: context.cs.outline))),
+          child: Row(children: [
+            IconButton(icon: const Icon(Icons.add_photo_alternate_outlined), onPressed: () => context.snack('Attachments will upload via the backend')),
+            Expanded(
+              child: TextField(
+                controller: controller,
+                minLines: 1,
+                maxLines: 4,
+                textInputAction: TextInputAction.send,
+                onSubmitted: (_) => onSend(),
+                decoration: InputDecoration(hintText: hint, isDense: true, filled: true, fillColor: context.cs.surfaceContainerHigh),
+              ),
+            ),
+            const SizedBox(width: 6),
+            IconButton.filled(onPressed: onSend, icon: const Icon(Icons.send_rounded)),
+          ]),
+        ),
+      );
+}
+
+/// One-to-one chat with a store (multi-vendor).
+class ChatScreen extends StatefulWidget {
+  final Vendor vendor;
+  final Product? product;
+  const ChatScreen({super.key, required this.vendor, this.product});
+  @override
+  State<ChatScreen> createState() => _ChatScreenState();
+}
+
+class _ChatScreenState extends State<ChatScreen> {
+  final _ctrl = TextEditingController();
+  late Product? _attached = widget.product;
+
+  @override
+  void initState() {
+    super.initState();
+    final account = context.read<AccountProvider>();
+    account.load().then((_) {
+      final c = account.conversationWith(widget.vendor.id);
+      if (c != null) account.markConversationRead(c);
+    });
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send([String? preset]) async {
+    final text = (preset ?? _ctrl.text).trim();
+    if (text.isEmpty) return;
+    _ctrl.clear();
+    final pid = _attached?.id;
+    setState(() => _attached = null);
+    await context.read<AccountProvider>().sendMessage(widget.vendor.id, text, productId: pid);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final account = context.watch<AccountProvider>();
+    final cat = context.read<CatalogProvider>().c;
+    final v = widget.vendor;
+    final convo = account.conversationWith(v.id);
+    final msgs = convo?.messages ?? const <ChatMessage>[];
+    final typing = account.vendorTyping(v.id);
+
+    return Scaffold(
+      appBar: AppBar(
+        titleSpacing: 0,
+        title: InkWell(
+          onTap: () => context.push(StoreDetailScreen(vendor: v)),
+          child: Row(children: [
+            VendorLogo(v, size: 36),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(v.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                Text(typing ? 'typing…' : 'Usually replies within an hour',
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.bodySmall?.copyWith(fontSize: 11)),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+      body: Column(children: [
+        Expanded(
+          child: msgs.isEmpty && !typing
+              ? EmptyState(
+                  icon: Icons.chat_bubble_outline,
+                  title: 'Say hello to ${v.name}',
+                  message: 'Ask about stock, sizes, delivery times or bulk pricing.',
+                )
+              : ListView.builder(
+                  reverse: true,
+                  padding: const EdgeInsets.all(16),
+                  itemCount: msgs.length + (typing ? 1 : 0),
+                  itemBuilder: (_, i) {
+                    if (typing && i == 0) {
+                      return Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          margin: const EdgeInsets.symmetric(vertical: 4),
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                          decoration: BoxDecoration(color: context.cs.surface, borderRadius: BorderRadius.circular(2), border: Border.all(color: context.cs.outline)),
+                          child: const Text('•••', style: TextStyle(letterSpacing: 3, fontWeight: FontWeight.w900)),
+                        ),
+                      );
+                    }
+                    final m = msgs[msgs.length - 1 - (i - (typing ? 1 : 0))];
+                    final p = m.productId == null ? null : cat.product(m.productId!);
+                    return Column(crossAxisAlignment: m.fromMe ? CrossAxisAlignment.end : CrossAxisAlignment.start, children: [
+                      if (p != null) _ProductChip(p),
+                      ChatBubble(text: m.text, mine: m.fromMe, time: m.date),
+                    ]);
+                  },
+                ),
+        ),
+        if (_attached != null)
+          Container(
+            margin: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+            child: Row(children: [
+              Expanded(child: _ProductChip(_attached!)),
+              IconButton(icon: const Icon(Icons.close), onPressed: () => setState(() => _attached = null)),
+            ]),
+          ),
+        SizedBox(
+          height: 44,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            children: [
+              for (final q in ['Is this in stock?', 'When will it ship?', 'Any discount for 2+ items?', 'Is there a warranty?'])
+                Padding(padding: const EdgeInsets.only(right: 8), child: ActionChip(label: Text(q), onPressed: () => _send(q))),
+            ],
+          ),
+        ),
+        ChatInput(controller: _ctrl, onSend: _send),
+      ]),
+    );
+  }
+}
+
+class _ProductChip extends StatelessWidget {
+  final Product p;
+  const _ProductChip(this.p);
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 320),
+        child: AppCard(
+          padding: const EdgeInsets.all(8),
+          onTap: () => context.push(ProductDetailScreen(product: p)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            AppImage(p.thumbnail, width: 44, height: 44, radius: 8, fit: BoxFit.contain),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                Text(context.money(p.salePrice), style: TextStyle(color: context.cs.primary, fontWeight: FontWeight.w700, fontSize: 13)),
+              ]),
+            ),
+          ]),
+        ),
+      );
+}
