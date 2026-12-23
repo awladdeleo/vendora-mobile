@@ -1,1 +1,3123 @@
-{"data":{"banners":[{"id":18,"title":"Trending Now","image":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/sliders\/half_body_with_two_ads\/slider-1.jpg","position":1},{"id":19,"title":"Best of the Week","image":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/sliders\/half_body_with_two_ads\/slider-2.jpg","position":2},{"id":20,"title":"Flash Deals Today","image":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/sliders\/half_body_with_two_ads\/slider-3.jpg","position":3}],"categories":[{"id":1,"name":"Electronics","slug":"electronics","parent_id":0,"image":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/category_images\/electronics.jpg","banner":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/category_banners\/electronics.jpg"},{"id":11,"name":"Computers & Gaming","slug":"computers-gaming","parent_id":0,"image":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/category_images\/computers-gaming.jpg","banner":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/category_banners\/computers-gaming.jpg"},{"id":20,"name":"Fashion","slug":"fashion","parent_id":0,"image":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/category_images\/fashion.jpg","banner":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/category_banners\/fashion.jpg"},{"id":26,"name":"Beauty & Personal Care","slug":"beauty-personal-care","parent_id":0,"image":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/category_images\/beauty-personal-care.jpg","banner":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/category_banners\/beauty-personal-care.jpg"},{"id":31,"name":"Home & Kitchen","slug":"home-kitchen","parent_id":0,"image":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/category_images\/home-kitchen.jpg","banner":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/category_banners\/home-kitchen.jpg"},{"id":35,"name":"Sports & Fitness","slug":"sports-fitness","parent_id":0,"image":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/category_images\/sports-fitness.jpg","banner":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/category_banners\/sports-fitness.jpg"},{"id":41,"name":"Tools & Hardware","slug":"tools-hardware","parent_id":0,"image":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/category_images\/tools-hardware.jpg","banner":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/category_banners\/tools-hardware.jpg"}],"flash_sales":[{"id":5,"title":"Midnight Deals","slug":"midnight-deals","banner":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/banners\/flash-midnight.jpg","starts_at":"2026-12-12T00:00:00+06:00","ends_at":"2026-12-15T23:59:59+06:00","is_live":true,"product_ids":[48,63,76,60,54,1,39,77,17,11,109,51,22]},{"id":6,"title":"Flash Clearance","slug":"flash-clearance","banner":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/banners\/flash-clearance.jpg","starts_at":"2026-12-12T00:00:00+06:00","ends_at":"2026-12-17T23:59:59+06:00","is_live":true,"product_ids":[92,108,66,106,85,100,99,86,26,93,23,111,118,96,7]},{"id":4,"title":"Weekend Super Sale","slug":"weekend-super-sale","banner":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/banners\/flash-weekend.jpg","starts_at":"2026-12-12T00:00:00+06:00","ends_at":"2026-12-19T23:59:59+06:00","is_live":true,"product_ids":[107,38,18,69,57,32,115,14,81,56,41]}],"brands":[{"id":1,"name":"Apon Bazar","slug":"apon-bazar","description":"Apon Bazar is a premium brand available in our store.","image":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/brand_logo\/Apon-Bazar.png","banner":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/brand_banners\/apon-bazar.jpg"},{"id":2,"name":"Bazar 24","slug":"bazar-24","description":"Bazar 24 is a premium brand available in our store.","image":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/brand_logo\/Bazar-24.png","banner":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/brand_banners\/bazar-24.jpg"},{"id":3,"name":"Bazaro","slug":"bazaro","description":"Bazaro is a premium brand available in our store.","image":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/brand_logo\/Bazaro.png","banner":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/brand_banners\/bazaro.jpg"},{"id":4,"name":"Click Bazar","slug":"click-bazar","description":"Click Bazar is a premium brand available in our store.","image":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/brand_logo\/Click-Bazar.png","banner":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/brand_banners\/click-bazar.jpg"},{"id":5,"name":"Deshi Bazar","slug":"deshi-bazar","description":"Deshi Bazar is a premium brand available in our store.","image":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/brand_logo\/Deshi-Bazar.png","banner":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/brand_banners\/deshi-bazar.jpg"},{"id":6,"name":"Ghor Bazar","slug":"ghor-bazar","description":"Ghor Bazar is a premium brand available in our store.","image":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/brand_logo\/Ghor-Bazar.png","banner":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/brand_banners\/ghor-bazar.jpg"},{"id":7,"name":"Hat Bazar","slug":"hat-bazar","description":"Hat Bazar is a premium brand available in our store.","image":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/brand_logo\/Hat-Bazar.png","banner":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/brand_banners\/hat-bazar.jpg"},{"id":8,"name":"Hat Ghor","slug":"hat-ghor","description":"Hat Ghor is a premium brand available in our store.","image":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/brand_logo\/Hat-Ghor.png","banner":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/brand_banners\/hat-ghor.jpg"},{"id":9,"name":"Jhot Pot","slug":"jhot-pot","description":"Jhot Pot is a premium brand available in our store.","image":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/brand_logo\/Jhot-Pot.png","banner":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/brand_banners\/jhot-pot.jpg"},{"id":10,"name":"Jhuri","slug":"jhuri","description":"Jhuri is a premium brand available in our store.","image":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/brand_logo\/Jhuri.png","banner":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/brand_banners\/jhuri.jpg"},{"id":11,"name":"Kinbo","slug":"kinbo","description":"Kinbo is a premium brand available in our store.","image":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/brand_logo\/Kinbo.png","banner":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/brand_banners\/kinbo.jpg"},{"id":12,"name":"Kinune","slug":"kinune","description":"Kinune is a premium brand available in our store.","image":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/brand_logo\/Kinune.png","banner":"http:\/\/127.0.0.1:8001\/media\/seeder_data\/brand_banners\/kinune.jpg"}],"featured":[{"id":31,"name":"Premium Black Tech Setup","slug":"premium-black-tech-setup","type":"simple","sku":"PRD-CKPO9KXE","label":"Sale","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Premium Black Tech Setup-5.png","price":16490,"regular_price":16490,"discount_percent":0,"flash":null,"in_stock":true,"quantity":null,"show_stock":true,"rating":3,"reviews_count":8,"sold":0,"is_featured":true,"category":{"id":10,"name":"Tech Gadgets","slug":"tech-gadgets","parent_id":1},"brand":{"id":16,"name":"Pochondo","slug":"pochondo"},"vendor":{"id":12,"name":"Nirapod Shop","slug":"nirapod-shop"},"shipping":{"free":false,"charge":60,"per_item":true,"time":7},"tax_rate":10,"cash_on_delivery":false,"refundable":false,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"},{"id":36,"name":"HP Laptop with Vibrant Abstract Display","slug":"hp-laptop-with-vibrant-abstract-display","type":"simple","sku":"PRD-WAMIEQ6Y","label":"Sale","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/HP Laptop with Vibrant Abstract Display-6.png","price":88974,"regular_price":88980,"discount_percent":0,"flash":null,"in_stock":true,"quantity":null,"show_stock":true,"rating":3.6,"reviews_count":8,"sold":0,"is_featured":true,"category":{"id":12,"name":"Laptops","slug":"laptops","parent_id":11},"brand":{"id":5,"name":"Deshi Bazar","slug":"deshi-bazar"},"vendor":{"id":16,"name":"Shohoj Supply","slug":"shohoj-supply"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":true,"refundable":true,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"},{"id":30,"name":"SoundGo RGB Portable Speaker","slug":"soundgo-rgb-portable-speaker","type":"simple","sku":"PRD-R3WLNCZO","label":"New","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/SoundGo RGB Portable Speaker-5.png","price":16060,"regular_price":16060,"discount_percent":0,"flash":null,"in_stock":true,"quantity":null,"show_stock":true,"rating":1.7,"reviews_count":7,"sold":0,"is_featured":true,"category":{"id":9,"name":"Speakers","slug":"speakers","parent_id":1},"brand":{"id":5,"name":"Deshi Bazar","slug":"deshi-bazar"},"vendor":{"id":9,"name":"Green Mart","slug":"green-mart"},"shipping":{"free":false,"charge":60,"per_item":true,"time":7},"tax_rate":10,"cash_on_delivery":true,"refundable":true,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"},{"id":48,"name":"Corsair RM750e Modular PSU with Cables","slug":"corsair-rm750e-modular-psu-with-cables","type":"simple","sku":"PRD-RILZI6UH","label":"Sale","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Corsair RM750e Modular PSU with Cables-5.png","price":7392,"regular_price":10560,"discount_percent":30,"flash":{"flash_sale_id":5,"ends_at":"2026-12-15T23:59:59+06:00"},"in_stock":true,"quantity":30,"show_stock":true,"rating":3.8,"reviews_count":11,"sold":0,"is_featured":true,"category":{"id":18,"name":"Power Supplies","slug":"power-supplies","parent_id":11},"brand":{"id":10,"name":"Jhuri","slug":"jhuri"},"vendor":{"id":6,"name":"Fast Cart","slug":"fast-cart"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":false,"refundable":false,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"},{"id":8,"name":"Premium Black Wireless Headphones on Marble Pedestal","slug":"premium-black-wireless-headphones-on-marble-pedestal","type":"simple","sku":"PRD-TPAV3PRB","label":"Sale","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Premium Black Wireless Headphones on Marble Pedestal-4.png","price":7407.4,"regular_price":8140,"discount_percent":9,"flash":null,"in_stock":true,"quantity":null,"show_stock":true,"rating":2.7,"reviews_count":9,"sold":0,"is_featured":true,"category":{"id":4,"name":"Headphones","slug":"headphones","parent_id":1},"brand":{"id":2,"name":"Bazar 24","slug":"bazar-24"},"vendor":{"id":15,"name":"Quality Store","slug":"quality-store"},"shipping":{"free":false,"charge":60,"per_item":true,"time":7},"tax_rate":10,"cash_on_delivery":false,"refundable":false,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"},{"id":106,"name":"Badminton racket and shuttlecock studio shot","slug":"badminton-racket-and-shuttlecock-studio-shot","type":"simple","sku":"PRD-M60RGUOW","label":"Hot","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Badminton racket and shuttlecock studio shot-4.png","price":5928,"regular_price":9120,"discount_percent":35,"flash":{"flash_sale_id":6,"ends_at":"2026-12-17T23:59:59+06:00"},"in_stock":true,"quantity":null,"show_stock":true,"rating":2.9,"reviews_count":14,"sold":0,"is_featured":true,"category":{"id":37,"name":"Racket Sports","slug":"racket-sports","parent_id":35},"brand":{"id":9,"name":"Jhot Pot","slug":"jhot-pot"},"vendor":{"id":3,"name":"Clasic Shop","slug":"clasic-shop"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":false,"refundable":false,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:50+06:00"},{"id":18,"name":"Redmi Smartphones on Sage Green Set","slug":"redmi-smartphones-on-sage-green-set","type":"simple","sku":"PRD-XBTO25CN","label":"Hot","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Redmi Smartphones on Sage Green Set-4.png","price":27120.7,"regular_price":34330,"discount_percent":21,"flash":{"flash_sale_id":4,"ends_at":"2026-12-19T23:59:59+06:00"},"in_stock":true,"quantity":null,"show_stock":true,"rating":3.5,"reviews_count":6,"sold":0,"is_featured":true,"category":{"id":5,"name":"Smartphones","slug":"smartphones","parent_id":1},"brand":{"id":16,"name":"Pochondo","slug":"pochondo"},"vendor":{"id":17,"name":"Smart Seller","slug":"smart-seller"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":true,"refundable":true,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"},{"id":27,"name":"Canon EOS R10 Studio Camera","slug":"canon-eos-r10-studio-camera","type":"simple","sku":"PRD-OOUZ6BXT","label":"Hot","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Canon EOS R10 Studio Camera-5.png","price":203157,"regular_price":203160,"discount_percent":0,"flash":null,"in_stock":true,"quantity":49,"show_stock":true,"rating":3.1,"reviews_count":14,"sold":0,"is_featured":true,"category":{"id":8,"name":"Cameras","slug":"cameras","parent_id":1},"brand":{"id":17,"name":"Shohoj Bazar","slug":"shohoj-bazar"},"vendor":{"id":17,"name":"Smart Seller","slug":"smart-seller"},"shipping":{"free":false,"charge":60,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":true,"refundable":false,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"},{"id":69,"name":"Folded Blue Denim Shirt Product Showcase","slug":"folded-blue-denim-shirt-product-showcase","type":"variable","sku":"PRD-790Z5ZKO","label":"Sale","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Folded Blue Denim Shirt Product Showcase-1.png","price":4050.64,"regular_price":4603,"discount_percent":12,"flash":{"flash_sale_id":4,"ends_at":"2026-12-19T23:59:59+06:00"},"in_stock":true,"quantity":null,"show_stock":false,"rating":3,"reviews_count":15,"sold":0,"is_featured":true,"category":{"id":24,"name":"Men's Clothing","slug":"men-s-clothing","parent_id":20},"brand":{"id":13,"name":"Mela","slug":"mela"},"vendor":{"id":10,"name":"Kids World","slug":"kids-world"},"shipping":{"free":false,"charge":60,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":false,"refundable":true,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"},{"id":17,"name":"Redmi Note 13 5G Studio Showcase","slug":"redmi-note-13-5g-studio-showcase","type":"simple","sku":"PRD-OWTSMWOL","label":"Hot","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Redmi Note 13 5G Studio Showcase-2.png","price":27089.4,"regular_price":34730,"discount_percent":22,"flash":{"flash_sale_id":5,"ends_at":"2026-12-15T23:59:59+06:00"},"in_stock":true,"quantity":null,"show_stock":false,"rating":3.5,"reviews_count":14,"sold":0,"is_featured":true,"category":{"id":5,"name":"Smartphones","slug":"smartphones","parent_id":1},"brand":{"id":5,"name":"Deshi Bazar","slug":"deshi-bazar"},"vendor":{"id":10,"name":"Kids World","slug":"kids-world"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":true,"refundable":true,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"},{"id":14,"name":"Modern Smartphone with Flowing Wave Display","slug":"modern-smartphone-with-flowing-wave-display","type":"simple","sku":"PRD-M2SMAO42","label":"Hot","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Modern Smartphone with Flowing Wave Display-2.png","price":56217.3,"regular_price":77010,"discount_percent":27,"flash":{"flash_sale_id":4,"ends_at":"2026-12-19T23:59:59+06:00"},"in_stock":true,"quantity":null,"show_stock":true,"rating":2.9,"reviews_count":10,"sold":0,"is_featured":true,"category":{"id":5,"name":"Smartphones","slug":"smartphones","parent_id":1},"brand":{"id":5,"name":"Deshi Bazar","slug":"deshi-bazar"},"vendor":{"id":6,"name":"Fast Cart","slug":"fast-cart"},"shipping":{"free":false,"charge":60,"per_item":true,"time":7},"tax_rate":10,"cash_on_delivery":false,"refundable":false,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"},{"id":26,"name":"Canon EOS R10 Mirrorless Camera Product Shot","slug":"canon-eos-r10-mirrorless-camera-product-shot","type":"simple","sku":"PRD-JRHSRBJD","label":"New","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Canon EOS R10 Mirrorless Camera Product Shot-6.png","price":134822.2,"regular_price":221020,"discount_percent":39,"flash":{"flash_sale_id":6,"ends_at":"2026-12-17T23:59:59+06:00"},"in_stock":true,"quantity":11,"show_stock":true,"rating":3.1,"reviews_count":13,"sold":0,"is_featured":true,"category":{"id":8,"name":"Cameras","slug":"cameras","parent_id":1},"brand":{"id":2,"name":"Bazar 24","slug":"bazar-24"},"vendor":{"id":3,"name":"Clasic Shop","slug":"clasic-shop"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":false,"refundable":false,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"}],"latest":[{"id":122,"name":"Yellow 20V Cordless Drill Product Shot","slug":"yellow-20v-cordless-drill-product-shot","type":"simple","sku":"PRD-0MSOAYBL","label":"Hot","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Yellow 20V Cordless Drill Product Shot-4.png","price":15096.9,"regular_price":16590,"discount_percent":9,"flash":null,"in_stock":true,"quantity":50,"show_stock":true,"rating":3,"reviews_count":14,"sold":0,"is_featured":true,"category":{"id":43,"name":"Power Tools","slug":"power-tools","parent_id":41},"brand":{"id":5,"name":"Deshi Bazar","slug":"deshi-bazar"},"vendor":{"id":12,"name":"Nirapod Shop","slug":"nirapod-shop"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":false,"refundable":true,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:50+06:00"},{"id":121,"name":"Yellow and Black Ergonomic Handsaw","slug":"yellow-and-black-ergonomic-handsaw","type":"simple","sku":"PRD-1IE08MTN","label":"Sale","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Yellow and Black Ergonomic Handsaw-5.png","price":2196,"regular_price":2200,"discount_percent":0.2,"flash":null,"in_stock":true,"quantity":45,"show_stock":false,"rating":2.8,"reviews_count":8,"sold":0,"is_featured":true,"category":{"id":42,"name":"Hand Tools","slug":"hand-tools","parent_id":41},"brand":{"id":19,"name":"Smart Heart","slug":"smart-heart"},"vendor":{"id":17,"name":"Smart Seller","slug":"smart-seller"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":false,"refundable":false,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:50+06:00"},{"id":120,"name":"Yellow-Black Ergonomic Claw Hammer","slug":"yellow-black-ergonomic-claw-hammer","type":"simple","sku":"PRD-BMBIRXLX","label":"Sale","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Yellow-Black Ergonomic Claw Hammer-1.png","price":241,"regular_price":250,"discount_percent":3.6,"flash":null,"in_stock":true,"quantity":22,"show_stock":true,"rating":3.3,"reviews_count":9,"sold":0,"is_featured":false,"category":{"id":42,"name":"Hand Tools","slug":"hand-tools","parent_id":41},"brand":{"id":13,"name":"Mela","slug":"mela"},"vendor":{"id":12,"name":"Nirapod Shop","slug":"nirapod-shop"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":false,"refundable":false,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:50+06:00"},{"id":119,"name":"Red and Black Combination Pliers","slug":"red-and-black-combination-pliers","type":"simple","sku":"PRD-2J9KODFZ","label":"Sale","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Red and Black Combination Pliers-6.png","price":2260,"regular_price":2260,"discount_percent":0,"flash":null,"in_stock":true,"quantity":null,"show_stock":true,"rating":3.1,"reviews_count":9,"sold":0,"is_featured":true,"category":{"id":42,"name":"Hand Tools","slug":"hand-tools","parent_id":41},"brand":{"id":2,"name":"Bazar 24","slug":"bazar-24"},"vendor":{"id":19,"name":"Trush Store","slug":"trush-store"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":true,"refundable":false,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:50+06:00"},{"id":118,"name":"Ergonomic Black and Yellow Phillips Screwdriver","slug":"ergonomic-black-and-yellow-phillips-screwdriver","type":"simple","sku":"PRD-YWLVWVAJ","label":"Sale","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Ergonomic Black and Yellow Phillips Screwdriver-2.png","price":1466.8,"regular_price":1930,"discount_percent":24,"flash":{"flash_sale_id":6,"ends_at":"2026-12-17T23:59:59+06:00"},"in_stock":true,"quantity":38,"show_stock":true,"rating":3,"reviews_count":14,"sold":0,"is_featured":false,"category":{"id":42,"name":"Hand Tools","slug":"hand-tools","parent_id":41},"brand":{"id":3,"name":"Bazaro","slug":"bazaro"},"vendor":{"id":10,"name":"Kids World","slug":"kids-world"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":true,"refundable":true,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:50+06:00"},{"id":117,"name":"Adjustable Wrench with Yellow Grip Accents","slug":"adjustable-wrench-with-yellow-grip-accents","type":"simple","sku":"PRD-DJ7EQKUN","label":"Hot","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Adjustable Wrench with Yellow Grip Accents-3.png","price":1862,"regular_price":1870,"discount_percent":0.4,"flash":null,"in_stock":true,"quantity":23,"show_stock":false,"rating":3.1,"reviews_count":7,"sold":0,"is_featured":true,"category":{"id":42,"name":"Hand Tools","slug":"hand-tools","parent_id":41},"brand":{"id":2,"name":"Bazar 24","slug":"bazar-24"},"vendor":{"id":1,"name":"Best_Seller","slug":"best-seller"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":true,"refundable":false,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:50+06:00"},{"id":116,"name":"Olive Green Technical Hiking Backpack","slug":"olive-green-technical-hiking-backpack","type":"simple","sku":"PRD-VYXXI6MK","label":"Sale","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Olive Green Technical Hiking Backpack-4.png","price":7620,"regular_price":7620,"discount_percent":0,"flash":null,"in_stock":true,"quantity":null,"show_stock":true,"rating":2.9,"reviews_count":11,"sold":0,"is_featured":true,"category":{"id":40,"name":"Outdoor & Camping","slug":"outdoor-camping","parent_id":35},"brand":{"id":12,"name":"Kinune","slug":"kinune"},"vendor":{"id":15,"name":"Quality Store","slug":"quality-store"},"shipping":{"free":false,"charge":60,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":true,"refundable":true,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:50+06:00"},{"id":115,"name":"Hiking Backpack Gear Essentials","slug":"hiking-backpack-gear-essentials","type":"simple","sku":"PRD-0YLXYEKP","label":"Hot","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Hiking Backpack Gear Essentials-3.png","price":15176,"regular_price":18970,"discount_percent":20,"flash":{"flash_sale_id":4,"ends_at":"2026-12-19T23:59:59+06:00"},"in_stock":true,"quantity":null,"show_stock":true,"rating":3.1,"reviews_count":9,"sold":0,"is_featured":true,"category":{"id":40,"name":"Outdoor & Camping","slug":"outdoor-camping","parent_id":35},"brand":{"id":12,"name":"Kinune","slug":"kinune"},"vendor":{"id":16,"name":"Shohoj Supply","slug":"shohoj-supply"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":true,"refundable":false,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:50+06:00"},{"id":114,"name":"Hiking Backpack Adventure Gear Still Life","slug":"hiking-backpack-adventure-gear-still-life","type":"simple","sku":"PRD-FXXV8QYM","label":"Hot","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Hiking Backpack Adventure Gear Still Life-6.png","price":7930,"regular_price":7930,"discount_percent":0,"flash":null,"in_stock":true,"quantity":48,"show_stock":false,"rating":2.9,"reviews_count":12,"sold":0,"is_featured":true,"category":{"id":40,"name":"Outdoor & Camping","slug":"outdoor-camping","parent_id":35},"brand":{"id":1,"name":"Apon Bazar","slug":"apon-bazar"},"vendor":{"id":2,"name":"City Collection","slug":"city-collection"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":true,"refundable":false,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:50+06:00"},{"id":113,"name":"Camping Tent and Outdoor Gear Setup","slug":"camping-tent-and-outdoor-gear-setup","type":"simple","sku":"PRD-PGJG9DRA","label":"New","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Camping Tent and Outdoor Gear Setup-1.png","price":6881.6,"regular_price":7480,"discount_percent":8,"flash":null,"in_stock":true,"quantity":27,"show_stock":true,"rating":3,"reviews_count":11,"sold":0,"is_featured":true,"category":{"id":40,"name":"Outdoor & Camping","slug":"outdoor-camping","parent_id":35},"brand":{"id":13,"name":"Mela","slug":"mela"},"vendor":{"id":8,"name":"Global Store","slug":"global-store"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":false,"refundable":true,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:50+06:00"},{"id":112,"name":"Matte Black and Orange Mountain Bike","slug":"matte-black-and-orange-mountain-bike","type":"simple","sku":"PRD-WSFRWP5Z","label":"Hot","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Matte Black and Orange Mountain Bike-2.png","price":45920,"regular_price":45920,"discount_percent":0,"flash":null,"in_stock":true,"quantity":33,"show_stock":true,"rating":3,"reviews_count":8,"sold":0,"is_featured":true,"category":{"id":39,"name":"Cycling","slug":"cycling","parent_id":35},"brand":{"id":18,"name":"Shombhar","slug":"shombhar"},"vendor":{"id":8,"name":"Global Store","slug":"global-store"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":false,"refundable":false,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:50+06:00"},{"id":111,"name":"Textured Orange Basketball on Gray Background","slug":"textured-orange-basketball-on-gray-background","type":"simple","sku":"PRD-IQ8U6HO7","label":"Hot","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Textured Orange Basketball on Gray Background-5.png","price":6579,"regular_price":7740,"discount_percent":15,"flash":{"flash_sale_id":6,"ends_at":"2026-12-17T23:59:59+06:00"},"in_stock":true,"quantity":24,"show_stock":false,"rating":2,"reviews_count":14,"sold":0,"is_featured":false,"category":{"id":38,"name":"Team Sports","slug":"team-sports","parent_id":35},"brand":{"id":18,"name":"Shombhar","slug":"shombhar"},"vendor":{"id":15,"name":"Quality Store","slug":"quality-store"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":false,"refundable":false,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:50+06:00"}],"top_rated":[{"id":6,"name":"Modern Headphones on Illuminated Pedestal","slug":"modern-headphones-on-illuminated-pedestal","type":"simple","sku":"PRD-AEKCR7IH","label":"Sale","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Modern Headphones on Illuminated Pedestal-6.png","price":24082.8,"regular_price":25620,"discount_percent":6,"flash":null,"in_stock":true,"quantity":9,"show_stock":false,"rating":2.8,"reviews_count":10,"sold":0,"is_featured":true,"category":{"id":4,"name":"Headphones","slug":"headphones","parent_id":1},"brand":{"id":14,"name":"Nir","slug":"nir"},"vendor":{"id":1,"name":"Best_Seller","slug":"best-seller"},"shipping":{"free":false,"charge":60,"per_item":true,"time":7},"tax_rate":10,"cash_on_delivery":true,"refundable":true,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"},{"id":9,"name":"Premium Headphones on Marble Pedestal","slug":"premium-headphones-on-marble-pedestal","type":"simple","sku":"PRD-ENYLIJOM","label":"New","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Premium Headphones on Marble Pedestal-2.png","price":3730,"regular_price":3730,"discount_percent":0,"flash":null,"in_stock":true,"quantity":null,"show_stock":false,"rating":2.4,"reviews_count":12,"sold":0,"is_featured":true,"category":{"id":4,"name":"Headphones","slug":"headphones","parent_id":1},"brand":{"id":13,"name":"Mela","slug":"mela"},"vendor":{"id":1,"name":"Best_Seller","slug":"best-seller"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":true,"refundable":false,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"},{"id":15,"name":"Modern Smartphone with Purple Lock Screen","slug":"modern-smartphone-with-purple-lock-screen","type":"simple","sku":"PRD-F5MLEXCI","label":"New","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Modern Smartphone with Purple Lock Screen-1.png","price":38092.8,"regular_price":40960,"discount_percent":7,"flash":null,"in_stock":true,"quantity":15,"show_stock":false,"rating":2.6,"reviews_count":14,"sold":0,"is_featured":true,"category":{"id":5,"name":"Smartphones","slug":"smartphones","parent_id":1},"brand":{"id":8,"name":"Hat Ghor","slug":"hat-ghor"},"vendor":{"id":1,"name":"Best_Seller","slug":"best-seller"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":false,"refundable":false,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"},{"id":93,"name":"Warm Arc Lamp Living Room Corner","slug":"warm-arc-lamp-living-room-corner","type":"simple","sku":"PRD-5Y6GHWMS","label":"New","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Warm Arc Lamp Living Room Corner-6.png","price":9890,"regular_price":11500,"discount_percent":14,"flash":{"flash_sale_id":6,"ends_at":"2026-12-17T23:59:59+06:00"},"in_stock":true,"quantity":null,"show_stock":true,"rating":3,"reviews_count":7,"sold":0,"is_featured":false,"category":{"id":33,"name":"Lighting","slug":"lighting","parent_id":31},"brand":{"id":6,"name":"Ghor Bazar","slug":"ghor-bazar"},"vendor":{"id":1,"name":"Best_Seller","slug":"best-seller"},"shipping":{"free":false,"charge":60,"per_item":true,"time":7},"tax_rate":10,"cash_on_delivery":true,"refundable":true,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"},{"id":94,"name":"Brown Leather Executive Chair","slug":"brown-leather-executive-chair","type":"simple","sku":"PRD-B3SDROYJ","label":"Sale","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Brown Leather Executive Chair-4.png","price":74961,"regular_price":83290,"discount_percent":10,"flash":null,"in_stock":true,"quantity":13,"show_stock":true,"rating":3.5,"reviews_count":6,"sold":0,"is_featured":true,"category":{"id":34,"name":"Furniture","slug":"furniture","parent_id":31},"brand":{"id":3,"name":"Bazaro","slug":"bazaro"},"vendor":{"id":1,"name":"Best_Seller","slug":"best-seller"},"shipping":{"free":false,"charge":60,"per_item":true,"time":7},"tax_rate":10,"cash_on_delivery":true,"refundable":false,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"},{"id":105,"name":"Sleek Treadmill in Modern Home Gym","slug":"sleek-treadmill-in-modern-home-gym","type":"simple","sku":"PRD-HPQAZYXH","label":"Hot","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Sleek Treadmill in Modern Home Gym-1.png","price":17850,"regular_price":17850,"discount_percent":0,"flash":null,"in_stock":true,"quantity":27,"show_stock":true,"rating":2.9,"reviews_count":7,"sold":0,"is_featured":false,"category":{"id":36,"name":"Gym Equipment","slug":"gym-equipment","parent_id":35},"brand":{"id":19,"name":"Smart Heart","slug":"smart-heart"},"vendor":{"id":1,"name":"Best_Seller","slug":"best-seller"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":false,"refundable":true,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:50+06:00"},{"id":117,"name":"Adjustable Wrench with Yellow Grip Accents","slug":"adjustable-wrench-with-yellow-grip-accents","type":"simple","sku":"PRD-DJ7EQKUN","label":"Hot","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Adjustable Wrench with Yellow Grip Accents-3.png","price":1862,"regular_price":1870,"discount_percent":0.4,"flash":null,"in_stock":true,"quantity":23,"show_stock":false,"rating":3.1,"reviews_count":7,"sold":0,"is_featured":true,"category":{"id":42,"name":"Hand Tools","slug":"hand-tools","parent_id":41},"brand":{"id":2,"name":"Bazar 24","slug":"bazar-24"},"vendor":{"id":1,"name":"Best_Seller","slug":"best-seller"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":true,"refundable":false,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:50+06:00"},{"id":39,"name":"RGB Gaming PC Tower Showcase","slug":"rgb-gaming-pc-tower-showcase","type":"simple","sku":"PRD-RYQAZKSH","label":"Sale","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/RGB Gaming PC Tower Showcase-5.png","price":127462.4,"regular_price":199160,"discount_percent":36,"flash":{"flash_sale_id":5,"ends_at":"2026-12-15T23:59:59+06:00"},"in_stock":true,"quantity":null,"show_stock":false,"rating":2.7,"reviews_count":7,"sold":0,"is_featured":false,"category":{"id":13,"name":"Gaming PCs","slug":"gaming-pcs","parent_id":11},"brand":{"id":9,"name":"Jhot Pot","slug":"jhot-pot"},"vendor":{"id":2,"name":"City Collection","slug":"city-collection"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":true,"refundable":true,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"},{"id":73,"name":"Navy Checked Shirt with Antler Logo","slug":"navy-checked-shirt-with-antler-logo","type":"simple","sku":"PRD-RLNLKV4T","label":"New","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Navy Checked Shirt with Antler Logo-1.png","price":6140,"regular_price":6140,"discount_percent":0,"flash":null,"in_stock":true,"quantity":null,"show_stock":false,"rating":3.4,"reviews_count":11,"sold":0,"is_featured":true,"category":{"id":24,"name":"Men's Clothing","slug":"men-s-clothing","parent_id":20},"brand":{"id":19,"name":"Smart Heart","slug":"smart-heart"},"vendor":{"id":2,"name":"City Collection","slug":"city-collection"},"shipping":{"free":false,"charge":60,"per_item":true,"time":7},"tax_rate":10,"cash_on_delivery":false,"refundable":true,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"},{"id":114,"name":"Hiking Backpack Adventure Gear Still Life","slug":"hiking-backpack-adventure-gear-still-life","type":"simple","sku":"PRD-FXXV8QYM","label":"Hot","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Hiking Backpack Adventure Gear Still Life-6.png","price":7930,"regular_price":7930,"discount_percent":0,"flash":null,"in_stock":true,"quantity":48,"show_stock":false,"rating":2.9,"reviews_count":12,"sold":0,"is_featured":true,"category":{"id":40,"name":"Outdoor & Camping","slug":"outdoor-camping","parent_id":35},"brand":{"id":1,"name":"Apon Bazar","slug":"apon-bazar"},"vendor":{"id":2,"name":"City Collection","slug":"city-collection"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":true,"refundable":false,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:50+06:00"},{"id":7,"name":"Premium Black-and-Gold Headphones","slug":"premium-black-and-gold-headphones","type":"simple","sku":"PRD-QMHWZMKC","label":"Hot","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Premium Black-and-Gold Headphones-1.png","price":3164.7,"regular_price":4110,"discount_percent":23,"flash":{"flash_sale_id":6,"ends_at":"2026-12-17T23:59:59+06:00"},"in_stock":true,"quantity":28,"show_stock":false,"rating":2.9,"reviews_count":10,"sold":0,"is_featured":false,"category":{"id":4,"name":"Headphones","slug":"headphones","parent_id":1},"brand":{"id":13,"name":"Mela","slug":"mela"},"vendor":{"id":3,"name":"Clasic Shop","slug":"clasic-shop"},"shipping":{"free":false,"charge":60,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":true,"refundable":false,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"},{"id":19,"name":"Samsung Galaxy A56 5G Studio Pair","slug":"samsung-galaxy-a56-5g-studio-pair","type":"simple","sku":"PRD-W7ONNRNK","label":"Hot","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Samsung Galaxy A56 5G Studio Pair-3.png","price":33120,"regular_price":33120,"discount_percent":0,"flash":null,"in_stock":true,"quantity":null,"show_stock":true,"rating":2.3,"reviews_count":9,"sold":0,"is_featured":false,"category":{"id":5,"name":"Smartphones","slug":"smartphones","parent_id":1},"brand":{"id":16,"name":"Pochondo","slug":"pochondo"},"vendor":{"id":3,"name":"Clasic Shop","slug":"clasic-shop"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":false,"refundable":true,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"}],"best_selling":[{"id":6,"name":"Modern Headphones on Illuminated Pedestal","slug":"modern-headphones-on-illuminated-pedestal","type":"simple","sku":"PRD-AEKCR7IH","label":"Sale","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Modern Headphones on Illuminated Pedestal-6.png","price":24082.8,"regular_price":25620,"discount_percent":6,"flash":null,"in_stock":true,"quantity":9,"show_stock":false,"rating":2.8,"reviews_count":10,"sold":0,"is_featured":true,"category":{"id":4,"name":"Headphones","slug":"headphones","parent_id":1},"brand":{"id":14,"name":"Nir","slug":"nir"},"vendor":{"id":1,"name":"Best_Seller","slug":"best-seller"},"shipping":{"free":false,"charge":60,"per_item":true,"time":7},"tax_rate":10,"cash_on_delivery":true,"refundable":true,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"},{"id":9,"name":"Premium Headphones on Marble Pedestal","slug":"premium-headphones-on-marble-pedestal","type":"simple","sku":"PRD-ENYLIJOM","label":"New","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Premium Headphones on Marble Pedestal-2.png","price":3730,"regular_price":3730,"discount_percent":0,"flash":null,"in_stock":true,"quantity":null,"show_stock":false,"rating":2.4,"reviews_count":12,"sold":0,"is_featured":true,"category":{"id":4,"name":"Headphones","slug":"headphones","parent_id":1},"brand":{"id":13,"name":"Mela","slug":"mela"},"vendor":{"id":1,"name":"Best_Seller","slug":"best-seller"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":true,"refundable":false,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"},{"id":15,"name":"Modern Smartphone with Purple Lock Screen","slug":"modern-smartphone-with-purple-lock-screen","type":"simple","sku":"PRD-F5MLEXCI","label":"New","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Modern Smartphone with Purple Lock Screen-1.png","price":38092.8,"regular_price":40960,"discount_percent":7,"flash":null,"in_stock":true,"quantity":15,"show_stock":false,"rating":2.6,"reviews_count":14,"sold":0,"is_featured":true,"category":{"id":5,"name":"Smartphones","slug":"smartphones","parent_id":1},"brand":{"id":8,"name":"Hat Ghor","slug":"hat-ghor"},"vendor":{"id":1,"name":"Best_Seller","slug":"best-seller"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":false,"refundable":false,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"},{"id":93,"name":"Warm Arc Lamp Living Room Corner","slug":"warm-arc-lamp-living-room-corner","type":"simple","sku":"PRD-5Y6GHWMS","label":"New","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Warm Arc Lamp Living Room Corner-6.png","price":9890,"regular_price":11500,"discount_percent":14,"flash":{"flash_sale_id":6,"ends_at":"2026-12-17T23:59:59+06:00"},"in_stock":true,"quantity":null,"show_stock":true,"rating":3,"reviews_count":7,"sold":0,"is_featured":false,"category":{"id":33,"name":"Lighting","slug":"lighting","parent_id":31},"brand":{"id":6,"name":"Ghor Bazar","slug":"ghor-bazar"},"vendor":{"id":1,"name":"Best_Seller","slug":"best-seller"},"shipping":{"free":false,"charge":60,"per_item":true,"time":7},"tax_rate":10,"cash_on_delivery":true,"refundable":true,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"},{"id":94,"name":"Brown Leather Executive Chair","slug":"brown-leather-executive-chair","type":"simple","sku":"PRD-B3SDROYJ","label":"Sale","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Brown Leather Executive Chair-4.png","price":74961,"regular_price":83290,"discount_percent":10,"flash":null,"in_stock":true,"quantity":13,"show_stock":true,"rating":3.5,"reviews_count":6,"sold":0,"is_featured":true,"category":{"id":34,"name":"Furniture","slug":"furniture","parent_id":31},"brand":{"id":3,"name":"Bazaro","slug":"bazaro"},"vendor":{"id":1,"name":"Best_Seller","slug":"best-seller"},"shipping":{"free":false,"charge":60,"per_item":true,"time":7},"tax_rate":10,"cash_on_delivery":true,"refundable":false,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"},{"id":105,"name":"Sleek Treadmill in Modern Home Gym","slug":"sleek-treadmill-in-modern-home-gym","type":"simple","sku":"PRD-HPQAZYXH","label":"Hot","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Sleek Treadmill in Modern Home Gym-1.png","price":17850,"regular_price":17850,"discount_percent":0,"flash":null,"in_stock":true,"quantity":27,"show_stock":true,"rating":2.9,"reviews_count":7,"sold":0,"is_featured":false,"category":{"id":36,"name":"Gym Equipment","slug":"gym-equipment","parent_id":35},"brand":{"id":19,"name":"Smart Heart","slug":"smart-heart"},"vendor":{"id":1,"name":"Best_Seller","slug":"best-seller"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":false,"refundable":true,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:50+06:00"},{"id":117,"name":"Adjustable Wrench with Yellow Grip Accents","slug":"adjustable-wrench-with-yellow-grip-accents","type":"simple","sku":"PRD-DJ7EQKUN","label":"Hot","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Adjustable Wrench with Yellow Grip Accents-3.png","price":1862,"regular_price":1870,"discount_percent":0.4,"flash":null,"in_stock":true,"quantity":23,"show_stock":false,"rating":3.1,"reviews_count":7,"sold":0,"is_featured":true,"category":{"id":42,"name":"Hand Tools","slug":"hand-tools","parent_id":41},"brand":{"id":2,"name":"Bazar 24","slug":"bazar-24"},"vendor":{"id":1,"name":"Best_Seller","slug":"best-seller"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":true,"refundable":false,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:50+06:00"},{"id":39,"name":"RGB Gaming PC Tower Showcase","slug":"rgb-gaming-pc-tower-showcase","type":"simple","sku":"PRD-RYQAZKSH","label":"Sale","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/RGB Gaming PC Tower Showcase-5.png","price":127462.4,"regular_price":199160,"discount_percent":36,"flash":{"flash_sale_id":5,"ends_at":"2026-12-15T23:59:59+06:00"},"in_stock":true,"quantity":null,"show_stock":false,"rating":2.7,"reviews_count":7,"sold":0,"is_featured":false,"category":{"id":13,"name":"Gaming PCs","slug":"gaming-pcs","parent_id":11},"brand":{"id":9,"name":"Jhot Pot","slug":"jhot-pot"},"vendor":{"id":2,"name":"City Collection","slug":"city-collection"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":true,"refundable":true,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"},{"id":73,"name":"Navy Checked Shirt with Antler Logo","slug":"navy-checked-shirt-with-antler-logo","type":"simple","sku":"PRD-RLNLKV4T","label":"New","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Navy Checked Shirt with Antler Logo-1.png","price":6140,"regular_price":6140,"discount_percent":0,"flash":null,"in_stock":true,"quantity":null,"show_stock":false,"rating":3.4,"reviews_count":11,"sold":0,"is_featured":true,"category":{"id":24,"name":"Men's Clothing","slug":"men-s-clothing","parent_id":20},"brand":{"id":19,"name":"Smart Heart","slug":"smart-heart"},"vendor":{"id":2,"name":"City Collection","slug":"city-collection"},"shipping":{"free":false,"charge":60,"per_item":true,"time":7},"tax_rate":10,"cash_on_delivery":false,"refundable":true,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"},{"id":114,"name":"Hiking Backpack Adventure Gear Still Life","slug":"hiking-backpack-adventure-gear-still-life","type":"simple","sku":"PRD-FXXV8QYM","label":"Hot","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Hiking Backpack Adventure Gear Still Life-6.png","price":7930,"regular_price":7930,"discount_percent":0,"flash":null,"in_stock":true,"quantity":48,"show_stock":false,"rating":2.9,"reviews_count":12,"sold":0,"is_featured":true,"category":{"id":40,"name":"Outdoor & Camping","slug":"outdoor-camping","parent_id":35},"brand":{"id":1,"name":"Apon Bazar","slug":"apon-bazar"},"vendor":{"id":2,"name":"City Collection","slug":"city-collection"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":true,"refundable":false,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:50+06:00"},{"id":7,"name":"Premium Black-and-Gold Headphones","slug":"premium-black-and-gold-headphones","type":"simple","sku":"PRD-QMHWZMKC","label":"Hot","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Premium Black-and-Gold Headphones-1.png","price":3164.7,"regular_price":4110,"discount_percent":23,"flash":{"flash_sale_id":6,"ends_at":"2026-12-17T23:59:59+06:00"},"in_stock":true,"quantity":28,"show_stock":false,"rating":2.9,"reviews_count":10,"sold":0,"is_featured":false,"category":{"id":4,"name":"Headphones","slug":"headphones","parent_id":1},"brand":{"id":13,"name":"Mela","slug":"mela"},"vendor":{"id":3,"name":"Clasic Shop","slug":"clasic-shop"},"shipping":{"free":false,"charge":60,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":true,"refundable":false,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"},{"id":19,"name":"Samsung Galaxy A56 5G Studio Pair","slug":"samsung-galaxy-a56-5g-studio-pair","type":"simple","sku":"PRD-W7ONNRNK","label":"Hot","thumbnail":"http:\/\/127.0.0.1:8001\/media\/product_images\/Samsung Galaxy A56 5G Studio Pair-3.png","price":33120,"regular_price":33120,"discount_percent":0,"flash":null,"in_stock":true,"quantity":null,"show_stock":true,"rating":2.3,"reviews_count":9,"sold":0,"is_featured":false,"category":{"id":5,"name":"Smartphones","slug":"smartphones","parent_id":1},"brand":{"id":16,"name":"Pochondo","slug":"pochondo"},"vendor":{"id":3,"name":"Clasic Shop","slug":"clasic-shop"},"shipping":{"free":true,"charge":0,"per_item":false,"time":7},"tax_rate":10,"cash_on_delivery":false,"refundable":true,"min_order":1,"max_order":100,"created_at":"2026-12-12T01:10:49+06:00"}],"popular_searches":["smartwatch","headphones","laptop","camera","graphics card","perfume","dumbbells","air fryer","wach"]}}
+{
+  "data": {
+    "banners": [
+      {
+        "id": 18,
+        "title": "Trending Now",
+        "subtitle": null,
+        "button_text": null,
+        "link": null,
+        "image": "http://127.0.0.1:8001/media/seeder_data/sliders/half_body_with_two_ads/slider-1.jpg",
+        "width": 2400,
+        "height": 1020,
+        "aspect_ratio": 2.3529,
+        "position": 1
+      },
+      {
+        "id": 19,
+        "title": "Best of the Week",
+        "subtitle": null,
+        "button_text": null,
+        "link": null,
+        "image": "http://127.0.0.1:8001/media/seeder_data/sliders/half_body_with_two_ads/slider-2.jpg",
+        "width": 2400,
+        "height": 1020,
+        "aspect_ratio": 2.3529,
+        "position": 2
+      },
+      {
+        "id": 20,
+        "title": "Flash Deals Today",
+        "subtitle": null,
+        "button_text": null,
+        "link": null,
+        "image": "http://127.0.0.1:8001/media/seeder_data/sliders/half_body_with_two_ads/slider-3.jpg",
+        "width": 2400,
+        "height": 1020,
+        "aspect_ratio": 2.3529,
+        "position": 3
+      }
+    ],
+    "slider": {
+      "type": "Half Body With 2 Ads",
+      "width": 2400,
+      "height": 1020,
+      "aspect_ratio": 2.3529,
+      "slides": [
+        {
+          "id": 18,
+          "title": "Trending Now",
+          "subtitle": null,
+          "button_text": null,
+          "link": null,
+          "image": "http://127.0.0.1:8001/media/seeder_data/sliders/half_body_with_two_ads/slider-1.jpg",
+          "width": 2400,
+          "height": 1020,
+          "aspect_ratio": 2.3529,
+          "position": 1
+        },
+        {
+          "id": 19,
+          "title": "Best of the Week",
+          "subtitle": null,
+          "button_text": null,
+          "link": null,
+          "image": "http://127.0.0.1:8001/media/seeder_data/sliders/half_body_with_two_ads/slider-2.jpg",
+          "width": 2400,
+          "height": 1020,
+          "aspect_ratio": 2.3529,
+          "position": 2
+        },
+        {
+          "id": 20,
+          "title": "Flash Deals Today",
+          "subtitle": null,
+          "button_text": null,
+          "link": null,
+          "image": "http://127.0.0.1:8001/media/seeder_data/sliders/half_body_with_two_ads/slider-3.jpg",
+          "width": 2400,
+          "height": 1020,
+          "aspect_ratio": 2.3529,
+          "position": 3
+        }
+      ],
+      "ads": [
+        {
+          "image": "http://127.0.0.1:8001/media/seeder_data/sliders/half_body_with_two_ads/ads/ads-1.jpg",
+          "link": "/shop",
+          "width": 610,
+          "height": 490,
+          "aspect_ratio": 1.2449
+        },
+        {
+          "image": "http://127.0.0.1:8001/media/seeder_data/sliders/half_body_with_two_ads/ads/ads-2.jpg",
+          "link": "/shop",
+          "width": 610,
+          "height": 490,
+          "aspect_ratio": 1.2449
+        }
+      ]
+    },
+    "categories": [
+      {
+        "id": 1,
+        "name": "Electronics",
+        "slug": "electronics",
+        "parent_id": 0,
+        "image": "http://127.0.0.1:8001/media/seeder_data/category_images/electronics.jpg",
+        "banner": "http://127.0.0.1:8001/media/seeder_data/category_banners/electronics.jpg"
+      },
+      {
+        "id": 11,
+        "name": "Computers & Gaming",
+        "slug": "computers-gaming",
+        "parent_id": 0,
+        "image": "http://127.0.0.1:8001/media/seeder_data/category_images/computers-gaming.jpg",
+        "banner": "http://127.0.0.1:8001/media/seeder_data/category_banners/computers-gaming.jpg"
+      },
+      {
+        "id": 20,
+        "name": "Fashion",
+        "slug": "fashion",
+        "parent_id": 0,
+        "image": "http://127.0.0.1:8001/media/seeder_data/category_images/fashion.jpg",
+        "banner": "http://127.0.0.1:8001/media/seeder_data/category_banners/fashion.jpg"
+      },
+      {
+        "id": 26,
+        "name": "Beauty & Personal Care",
+        "slug": "beauty-personal-care",
+        "parent_id": 0,
+        "image": "http://127.0.0.1:8001/media/seeder_data/category_images/beauty-personal-care.jpg",
+        "banner": "http://127.0.0.1:8001/media/seeder_data/category_banners/beauty-personal-care.jpg"
+      },
+      {
+        "id": 31,
+        "name": "Home & Kitchen",
+        "slug": "home-kitchen",
+        "parent_id": 0,
+        "image": "http://127.0.0.1:8001/media/seeder_data/category_images/home-kitchen.jpg",
+        "banner": "http://127.0.0.1:8001/media/seeder_data/category_banners/home-kitchen.jpg"
+      },
+      {
+        "id": 35,
+        "name": "Sports & Fitness",
+        "slug": "sports-fitness",
+        "parent_id": 0,
+        "image": "http://127.0.0.1:8001/media/seeder_data/category_images/sports-fitness.jpg",
+        "banner": "http://127.0.0.1:8001/media/seeder_data/category_banners/sports-fitness.jpg"
+      },
+      {
+        "id": 41,
+        "name": "Tools & Hardware",
+        "slug": "tools-hardware",
+        "parent_id": 0,
+        "image": "http://127.0.0.1:8001/media/seeder_data/category_images/tools-hardware.jpg",
+        "banner": "http://127.0.0.1:8001/media/seeder_data/category_banners/tools-hardware.jpg"
+      }
+    ],
+    "flash_sales": [
+      {
+        "id": 5,
+        "title": "Midnight Deals",
+        "slug": "midnight-deals",
+        "banner": "http://127.0.0.1:8001/media/seeder_data/banners/flash-midnight.jpg",
+        "starts_at": "2026-12-12T00:00:00+06:00",
+        "ends_at": "2026-12-15T23:59:59+06:00",
+        "is_live": true,
+        "product_ids": [
+          48,
+          63,
+          76,
+          60,
+          54,
+          1,
+          39,
+          77,
+          17,
+          11,
+          109,
+          51,
+          22
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Flash Clearance",
+        "slug": "flash-clearance",
+        "banner": "http://127.0.0.1:8001/media/seeder_data/banners/flash-clearance.jpg",
+        "starts_at": "2026-12-12T00:00:00+06:00",
+        "ends_at": "2026-12-17T23:59:59+06:00",
+        "is_live": true,
+        "product_ids": [
+          92,
+          108,
+          66,
+          106,
+          85,
+          100,
+          99,
+          86,
+          26,
+          93,
+          23,
+          111,
+          118,
+          96,
+          7
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Weekend Super Sale",
+        "slug": "weekend-super-sale",
+        "banner": "http://127.0.0.1:8001/media/seeder_data/banners/flash-weekend.jpg",
+        "starts_at": "2026-12-12T00:00:00+06:00",
+        "ends_at": "2026-12-19T23:59:59+06:00",
+        "is_live": true,
+        "product_ids": [
+          107,
+          38,
+          18,
+          69,
+          57,
+          32,
+          115,
+          14,
+          81,
+          56,
+          41
+        ]
+      }
+    ],
+    "brands": [
+      {
+        "id": 1,
+        "name": "Apon Bazar",
+        "slug": "apon-bazar",
+        "description": "Apon Bazar is a premium brand available in our store.",
+        "image": "http://127.0.0.1:8001/media/seeder_data/brand_logo/Apon-Bazar.png",
+        "banner": "http://127.0.0.1:8001/media/seeder_data/brand_banners/apon-bazar.jpg"
+      },
+      {
+        "id": 2,
+        "name": "Bazar 24",
+        "slug": "bazar-24",
+        "description": "Bazar 24 is a premium brand available in our store.",
+        "image": "http://127.0.0.1:8001/media/seeder_data/brand_logo/Bazar-24.png",
+        "banner": "http://127.0.0.1:8001/media/seeder_data/brand_banners/bazar-24.jpg"
+      },
+      {
+        "id": 3,
+        "name": "Bazaro",
+        "slug": "bazaro",
+        "description": "Bazaro is a premium brand available in our store.",
+        "image": "http://127.0.0.1:8001/media/seeder_data/brand_logo/Bazaro.png",
+        "banner": "http://127.0.0.1:8001/media/seeder_data/brand_banners/bazaro.jpg"
+      },
+      {
+        "id": 4,
+        "name": "Click Bazar",
+        "slug": "click-bazar",
+        "description": "Click Bazar is a premium brand available in our store.",
+        "image": "http://127.0.0.1:8001/media/seeder_data/brand_logo/Click-Bazar.png",
+        "banner": "http://127.0.0.1:8001/media/seeder_data/brand_banners/click-bazar.jpg"
+      },
+      {
+        "id": 5,
+        "name": "Deshi Bazar",
+        "slug": "deshi-bazar",
+        "description": "Deshi Bazar is a premium brand available in our store.",
+        "image": "http://127.0.0.1:8001/media/seeder_data/brand_logo/Deshi-Bazar.png",
+        "banner": "http://127.0.0.1:8001/media/seeder_data/brand_banners/deshi-bazar.jpg"
+      },
+      {
+        "id": 6,
+        "name": "Ghor Bazar",
+        "slug": "ghor-bazar",
+        "description": "Ghor Bazar is a premium brand available in our store.",
+        "image": "http://127.0.0.1:8001/media/seeder_data/brand_logo/Ghor-Bazar.png",
+        "banner": "http://127.0.0.1:8001/media/seeder_data/brand_banners/ghor-bazar.jpg"
+      },
+      {
+        "id": 7,
+        "name": "Hat Bazar",
+        "slug": "hat-bazar",
+        "description": "Hat Bazar is a premium brand available in our store.",
+        "image": "http://127.0.0.1:8001/media/seeder_data/brand_logo/Hat-Bazar.png",
+        "banner": "http://127.0.0.1:8001/media/seeder_data/brand_banners/hat-bazar.jpg"
+      },
+      {
+        "id": 8,
+        "name": "Hat Ghor",
+        "slug": "hat-ghor",
+        "description": "Hat Ghor is a premium brand available in our store.",
+        "image": "http://127.0.0.1:8001/media/seeder_data/brand_logo/Hat-Ghor.png",
+        "banner": "http://127.0.0.1:8001/media/seeder_data/brand_banners/hat-ghor.jpg"
+      },
+      {
+        "id": 9,
+        "name": "Jhot Pot",
+        "slug": "jhot-pot",
+        "description": "Jhot Pot is a premium brand available in our store.",
+        "image": "http://127.0.0.1:8001/media/seeder_data/brand_logo/Jhot-Pot.png",
+        "banner": "http://127.0.0.1:8001/media/seeder_data/brand_banners/jhot-pot.jpg"
+      },
+      {
+        "id": 10,
+        "name": "Jhuri",
+        "slug": "jhuri",
+        "description": "Jhuri is a premium brand available in our store.",
+        "image": "http://127.0.0.1:8001/media/seeder_data/brand_logo/Jhuri.png",
+        "banner": "http://127.0.0.1:8001/media/seeder_data/brand_banners/jhuri.jpg"
+      },
+      {
+        "id": 11,
+        "name": "Kinbo",
+        "slug": "kinbo",
+        "description": "Kinbo is a premium brand available in our store.",
+        "image": "http://127.0.0.1:8001/media/seeder_data/brand_logo/Kinbo.png",
+        "banner": "http://127.0.0.1:8001/media/seeder_data/brand_banners/kinbo.jpg"
+      },
+      {
+        "id": 12,
+        "name": "Kinune",
+        "slug": "kinune",
+        "description": "Kinune is a premium brand available in our store.",
+        "image": "http://127.0.0.1:8001/media/seeder_data/brand_logo/Kinune.png",
+        "banner": "http://127.0.0.1:8001/media/seeder_data/brand_banners/kinune.jpg"
+      }
+    ],
+    "featured": [
+      {
+        "id": 31,
+        "name": "Premium Black Tech Setup",
+        "slug": "premium-black-tech-setup",
+        "type": "simple",
+        "sku": "PRD-CKPO9KXE",
+        "label": "Sale",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Premium Black Tech Setup-5.webp",
+        "price": 16490,
+        "regular_price": 16490,
+        "discount_percent": 0,
+        "flash": null,
+        "in_stock": true,
+        "quantity": null,
+        "show_stock": true,
+        "rating": 3,
+        "reviews_count": 8,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 10,
+          "name": "Tech Gadgets",
+          "slug": "tech-gadgets",
+          "parent_id": 1
+        },
+        "brand": {
+          "id": 16,
+          "name": "Pochondo",
+          "slug": "pochondo"
+        },
+        "vendor": {
+          "id": 12,
+          "name": "Nirapod Shop",
+          "slug": "nirapod-shop"
+        },
+        "shipping": {
+          "free": false,
+          "charge": 60,
+          "per_item": true,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": false,
+        "refundable": false,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      },
+      {
+        "id": 36,
+        "name": "HP Laptop with Vibrant Abstract Display",
+        "slug": "hp-laptop-with-vibrant-abstract-display",
+        "type": "simple",
+        "sku": "PRD-WAMIEQ6Y",
+        "label": "Sale",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/HP Laptop with Vibrant Abstract Display-6.webp",
+        "price": 88974,
+        "regular_price": 88980,
+        "discount_percent": 0,
+        "flash": null,
+        "in_stock": true,
+        "quantity": null,
+        "show_stock": true,
+        "rating": 3.6,
+        "reviews_count": 8,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 12,
+          "name": "Laptops",
+          "slug": "laptops",
+          "parent_id": 11
+        },
+        "brand": {
+          "id": 5,
+          "name": "Deshi Bazar",
+          "slug": "deshi-bazar"
+        },
+        "vendor": {
+          "id": 16,
+          "name": "Shohoj Supply",
+          "slug": "shohoj-supply"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": true,
+        "refundable": true,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      },
+      {
+        "id": 30,
+        "name": "SoundGo RGB Portable Speaker",
+        "slug": "soundgo-rgb-portable-speaker",
+        "type": "simple",
+        "sku": "PRD-R3WLNCZO",
+        "label": "New",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/SoundGo RGB Portable Speaker-5.webp",
+        "price": 16060,
+        "regular_price": 16060,
+        "discount_percent": 0,
+        "flash": null,
+        "in_stock": true,
+        "quantity": null,
+        "show_stock": true,
+        "rating": 1.7,
+        "reviews_count": 7,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 9,
+          "name": "Speakers",
+          "slug": "speakers",
+          "parent_id": 1
+        },
+        "brand": {
+          "id": 5,
+          "name": "Deshi Bazar",
+          "slug": "deshi-bazar"
+        },
+        "vendor": {
+          "id": 9,
+          "name": "Green Mart",
+          "slug": "green-mart"
+        },
+        "shipping": {
+          "free": false,
+          "charge": 60,
+          "per_item": true,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": true,
+        "refundable": true,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      },
+      {
+        "id": 48,
+        "name": "Corsair RM750e Modular PSU with Cables",
+        "slug": "corsair-rm750e-modular-psu-with-cables",
+        "type": "simple",
+        "sku": "PRD-RILZI6UH",
+        "label": "Sale",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Corsair RM750e Modular PSU with Cables-5.webp",
+        "price": 7392,
+        "regular_price": 10560,
+        "discount_percent": 30,
+        "flash": {
+          "flash_sale_id": 5,
+          "ends_at": "2026-12-15T23:59:59+06:00"
+        },
+        "in_stock": true,
+        "quantity": 30,
+        "show_stock": true,
+        "rating": 3.8,
+        "reviews_count": 11,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 18,
+          "name": "Power Supplies",
+          "slug": "power-supplies",
+          "parent_id": 11
+        },
+        "brand": {
+          "id": 10,
+          "name": "Jhuri",
+          "slug": "jhuri"
+        },
+        "vendor": {
+          "id": 6,
+          "name": "Fast Cart",
+          "slug": "fast-cart"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": false,
+        "refundable": false,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      },
+      {
+        "id": 8,
+        "name": "Premium Black Wireless Headphones on Marble Pedestal",
+        "slug": "premium-black-wireless-headphones-on-marble-pedestal",
+        "type": "simple",
+        "sku": "PRD-TPAV3PRB",
+        "label": "Sale",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Premium Black Wireless Headphones on Marble Pedestal-4.webp",
+        "price": 7407.4,
+        "regular_price": 8140,
+        "discount_percent": 9,
+        "flash": null,
+        "in_stock": true,
+        "quantity": null,
+        "show_stock": true,
+        "rating": 2.7,
+        "reviews_count": 9,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 4,
+          "name": "Headphones",
+          "slug": "headphones",
+          "parent_id": 1
+        },
+        "brand": {
+          "id": 2,
+          "name": "Bazar 24",
+          "slug": "bazar-24"
+        },
+        "vendor": {
+          "id": 15,
+          "name": "Quality Store",
+          "slug": "quality-store"
+        },
+        "shipping": {
+          "free": false,
+          "charge": 60,
+          "per_item": true,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": false,
+        "refundable": false,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      },
+      {
+        "id": 106,
+        "name": "Badminton racket and shuttlecock studio shot",
+        "slug": "badminton-racket-and-shuttlecock-studio-shot",
+        "type": "simple",
+        "sku": "PRD-M60RGUOW",
+        "label": "Hot",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Badminton racket and shuttlecock studio shot-4.webp",
+        "price": 5928,
+        "regular_price": 9120,
+        "discount_percent": 35,
+        "flash": {
+          "flash_sale_id": 6,
+          "ends_at": "2026-12-17T23:59:59+06:00"
+        },
+        "in_stock": true,
+        "quantity": null,
+        "show_stock": true,
+        "rating": 2.9,
+        "reviews_count": 14,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 37,
+          "name": "Racket Sports",
+          "slug": "racket-sports",
+          "parent_id": 35
+        },
+        "brand": {
+          "id": 9,
+          "name": "Jhot Pot",
+          "slug": "jhot-pot"
+        },
+        "vendor": {
+          "id": 3,
+          "name": "Clasic Shop",
+          "slug": "clasic-shop"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": false,
+        "refundable": false,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:50+06:00"
+      },
+      {
+        "id": 18,
+        "name": "Redmi Smartphones on Sage Green Set",
+        "slug": "redmi-smartphones-on-sage-green-set",
+        "type": "simple",
+        "sku": "PRD-XBTO25CN",
+        "label": "Hot",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Redmi Smartphones on Sage Green Set-4.webp",
+        "price": 27120.7,
+        "regular_price": 34330,
+        "discount_percent": 21,
+        "flash": {
+          "flash_sale_id": 4,
+          "ends_at": "2026-12-19T23:59:59+06:00"
+        },
+        "in_stock": true,
+        "quantity": null,
+        "show_stock": true,
+        "rating": 3.5,
+        "reviews_count": 6,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 5,
+          "name": "Smartphones",
+          "slug": "smartphones",
+          "parent_id": 1
+        },
+        "brand": {
+          "id": 16,
+          "name": "Pochondo",
+          "slug": "pochondo"
+        },
+        "vendor": {
+          "id": 17,
+          "name": "Smart Seller",
+          "slug": "smart-seller"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": true,
+        "refundable": true,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      },
+      {
+        "id": 27,
+        "name": "Canon EOS R10 Studio Camera",
+        "slug": "canon-eos-r10-studio-camera",
+        "type": "simple",
+        "sku": "PRD-OOUZ6BXT",
+        "label": "Hot",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Canon EOS R10 Studio Camera-5.webp",
+        "price": 203157,
+        "regular_price": 203160,
+        "discount_percent": 0,
+        "flash": null,
+        "in_stock": true,
+        "quantity": 49,
+        "show_stock": true,
+        "rating": 3.1,
+        "reviews_count": 14,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 8,
+          "name": "Cameras",
+          "slug": "cameras",
+          "parent_id": 1
+        },
+        "brand": {
+          "id": 17,
+          "name": "Shohoj Bazar",
+          "slug": "shohoj-bazar"
+        },
+        "vendor": {
+          "id": 17,
+          "name": "Smart Seller",
+          "slug": "smart-seller"
+        },
+        "shipping": {
+          "free": false,
+          "charge": 60,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": true,
+        "refundable": false,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      },
+      {
+        "id": 69,
+        "name": "Folded Blue Denim Shirt Product Showcase",
+        "slug": "folded-blue-denim-shirt-product-showcase",
+        "type": "variable",
+        "sku": "PRD-790Z5ZKO",
+        "label": "Sale",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Folded Blue Denim Shirt Product Showcase-1.webp",
+        "price": 4050.64,
+        "regular_price": 4603,
+        "discount_percent": 12,
+        "flash": {
+          "flash_sale_id": 4,
+          "ends_at": "2026-12-19T23:59:59+06:00"
+        },
+        "in_stock": true,
+        "quantity": null,
+        "show_stock": false,
+        "rating": 3,
+        "reviews_count": 15,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 24,
+          "name": "Men's Clothing",
+          "slug": "men-s-clothing",
+          "parent_id": 20
+        },
+        "brand": {
+          "id": 13,
+          "name": "Mela",
+          "slug": "mela"
+        },
+        "vendor": {
+          "id": 10,
+          "name": "Kids World",
+          "slug": "kids-world"
+        },
+        "shipping": {
+          "free": false,
+          "charge": 60,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": false,
+        "refundable": true,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      },
+      {
+        "id": 17,
+        "name": "Redmi Note 13 5G Studio Showcase",
+        "slug": "redmi-note-13-5g-studio-showcase",
+        "type": "simple",
+        "sku": "PRD-OWTSMWOL",
+        "label": "Hot",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Redmi Note 13 5G Studio Showcase-2.webp",
+        "price": 27089.4,
+        "regular_price": 34730,
+        "discount_percent": 22,
+        "flash": {
+          "flash_sale_id": 5,
+          "ends_at": "2026-12-15T23:59:59+06:00"
+        },
+        "in_stock": true,
+        "quantity": null,
+        "show_stock": false,
+        "rating": 3.5,
+        "reviews_count": 14,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 5,
+          "name": "Smartphones",
+          "slug": "smartphones",
+          "parent_id": 1
+        },
+        "brand": {
+          "id": 5,
+          "name": "Deshi Bazar",
+          "slug": "deshi-bazar"
+        },
+        "vendor": {
+          "id": 10,
+          "name": "Kids World",
+          "slug": "kids-world"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": true,
+        "refundable": true,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      },
+      {
+        "id": 14,
+        "name": "Modern Smartphone with Flowing Wave Display",
+        "slug": "modern-smartphone-with-flowing-wave-display",
+        "type": "simple",
+        "sku": "PRD-M2SMAO42",
+        "label": "Hot",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Modern Smartphone with Flowing Wave Display-2.webp",
+        "price": 56217.3,
+        "regular_price": 77010,
+        "discount_percent": 27,
+        "flash": {
+          "flash_sale_id": 4,
+          "ends_at": "2026-12-19T23:59:59+06:00"
+        },
+        "in_stock": true,
+        "quantity": null,
+        "show_stock": true,
+        "rating": 2.9,
+        "reviews_count": 10,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 5,
+          "name": "Smartphones",
+          "slug": "smartphones",
+          "parent_id": 1
+        },
+        "brand": {
+          "id": 5,
+          "name": "Deshi Bazar",
+          "slug": "deshi-bazar"
+        },
+        "vendor": {
+          "id": 6,
+          "name": "Fast Cart",
+          "slug": "fast-cart"
+        },
+        "shipping": {
+          "free": false,
+          "charge": 60,
+          "per_item": true,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": false,
+        "refundable": false,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      },
+      {
+        "id": 26,
+        "name": "Canon EOS R10 Mirrorless Camera Product Shot",
+        "slug": "canon-eos-r10-mirrorless-camera-product-shot",
+        "type": "simple",
+        "sku": "PRD-JRHSRBJD",
+        "label": "New",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Canon EOS R10 Mirrorless Camera Product Shot-6.webp",
+        "price": 134822.2,
+        "regular_price": 221020,
+        "discount_percent": 39,
+        "flash": {
+          "flash_sale_id": 6,
+          "ends_at": "2026-12-17T23:59:59+06:00"
+        },
+        "in_stock": true,
+        "quantity": 11,
+        "show_stock": true,
+        "rating": 3.1,
+        "reviews_count": 13,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 8,
+          "name": "Cameras",
+          "slug": "cameras",
+          "parent_id": 1
+        },
+        "brand": {
+          "id": 2,
+          "name": "Bazar 24",
+          "slug": "bazar-24"
+        },
+        "vendor": {
+          "id": 3,
+          "name": "Clasic Shop",
+          "slug": "clasic-shop"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": false,
+        "refundable": false,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      }
+    ],
+    "latest": [
+      {
+        "id": 122,
+        "name": "Yellow 20V Cordless Drill Product Shot",
+        "slug": "yellow-20v-cordless-drill-product-shot",
+        "type": "simple",
+        "sku": "PRD-0MSOAYBL",
+        "label": "Hot",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Yellow 20V Cordless Drill Product Shot-4.webp",
+        "price": 15096.9,
+        "regular_price": 16590,
+        "discount_percent": 9,
+        "flash": null,
+        "in_stock": true,
+        "quantity": 50,
+        "show_stock": true,
+        "rating": 3,
+        "reviews_count": 14,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 43,
+          "name": "Power Tools",
+          "slug": "power-tools",
+          "parent_id": 41
+        },
+        "brand": {
+          "id": 5,
+          "name": "Deshi Bazar",
+          "slug": "deshi-bazar"
+        },
+        "vendor": {
+          "id": 12,
+          "name": "Nirapod Shop",
+          "slug": "nirapod-shop"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": false,
+        "refundable": true,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:50+06:00"
+      },
+      {
+        "id": 121,
+        "name": "Yellow and Black Ergonomic Handsaw",
+        "slug": "yellow-and-black-ergonomic-handsaw",
+        "type": "simple",
+        "sku": "PRD-1IE08MTN",
+        "label": "Sale",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Yellow and Black Ergonomic Handsaw-5.webp",
+        "price": 2196,
+        "regular_price": 2200,
+        "discount_percent": 0.2,
+        "flash": null,
+        "in_stock": true,
+        "quantity": 45,
+        "show_stock": false,
+        "rating": 2.8,
+        "reviews_count": 8,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 42,
+          "name": "Hand Tools",
+          "slug": "hand-tools",
+          "parent_id": 41
+        },
+        "brand": {
+          "id": 19,
+          "name": "Smart Heart",
+          "slug": "smart-heart"
+        },
+        "vendor": {
+          "id": 17,
+          "name": "Smart Seller",
+          "slug": "smart-seller"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": false,
+        "refundable": false,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:50+06:00"
+      },
+      {
+        "id": 120,
+        "name": "Yellow-Black Ergonomic Claw Hammer",
+        "slug": "yellow-black-ergonomic-claw-hammer",
+        "type": "simple",
+        "sku": "PRD-BMBIRXLX",
+        "label": "Sale",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Yellow-Black Ergonomic Claw Hammer-1.webp",
+        "price": 241,
+        "regular_price": 250,
+        "discount_percent": 3.6,
+        "flash": null,
+        "in_stock": true,
+        "quantity": 22,
+        "show_stock": true,
+        "rating": 3.3,
+        "reviews_count": 9,
+        "sold": 0,
+        "is_featured": false,
+        "category": {
+          "id": 42,
+          "name": "Hand Tools",
+          "slug": "hand-tools",
+          "parent_id": 41
+        },
+        "brand": {
+          "id": 13,
+          "name": "Mela",
+          "slug": "mela"
+        },
+        "vendor": {
+          "id": 12,
+          "name": "Nirapod Shop",
+          "slug": "nirapod-shop"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": false,
+        "refundable": false,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:50+06:00"
+      },
+      {
+        "id": 119,
+        "name": "Red and Black Combination Pliers",
+        "slug": "red-and-black-combination-pliers",
+        "type": "simple",
+        "sku": "PRD-2J9KODFZ",
+        "label": "Sale",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Red and Black Combination Pliers-6.webp",
+        "price": 2260,
+        "regular_price": 2260,
+        "discount_percent": 0,
+        "flash": null,
+        "in_stock": true,
+        "quantity": null,
+        "show_stock": true,
+        "rating": 3.1,
+        "reviews_count": 9,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 42,
+          "name": "Hand Tools",
+          "slug": "hand-tools",
+          "parent_id": 41
+        },
+        "brand": {
+          "id": 2,
+          "name": "Bazar 24",
+          "slug": "bazar-24"
+        },
+        "vendor": {
+          "id": 19,
+          "name": "Trush Store",
+          "slug": "trush-store"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": true,
+        "refundable": false,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:50+06:00"
+      },
+      {
+        "id": 118,
+        "name": "Ergonomic Black and Yellow Phillips Screwdriver",
+        "slug": "ergonomic-black-and-yellow-phillips-screwdriver",
+        "type": "simple",
+        "sku": "PRD-YWLVWVAJ",
+        "label": "Sale",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Ergonomic Black and Yellow Phillips Screwdriver-2.webp",
+        "price": 1466.8,
+        "regular_price": 1930,
+        "discount_percent": 24,
+        "flash": {
+          "flash_sale_id": 6,
+          "ends_at": "2026-12-17T23:59:59+06:00"
+        },
+        "in_stock": true,
+        "quantity": 38,
+        "show_stock": true,
+        "rating": 3,
+        "reviews_count": 14,
+        "sold": 0,
+        "is_featured": false,
+        "category": {
+          "id": 42,
+          "name": "Hand Tools",
+          "slug": "hand-tools",
+          "parent_id": 41
+        },
+        "brand": {
+          "id": 3,
+          "name": "Bazaro",
+          "slug": "bazaro"
+        },
+        "vendor": {
+          "id": 10,
+          "name": "Kids World",
+          "slug": "kids-world"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": true,
+        "refundable": true,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:50+06:00"
+      },
+      {
+        "id": 117,
+        "name": "Adjustable Wrench with Yellow Grip Accents",
+        "slug": "adjustable-wrench-with-yellow-grip-accents",
+        "type": "simple",
+        "sku": "PRD-DJ7EQKUN",
+        "label": "Hot",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Adjustable Wrench with Yellow Grip Accents-3.webp",
+        "price": 1862,
+        "regular_price": 1870,
+        "discount_percent": 0.4,
+        "flash": null,
+        "in_stock": true,
+        "quantity": 23,
+        "show_stock": false,
+        "rating": 3.1,
+        "reviews_count": 7,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 42,
+          "name": "Hand Tools",
+          "slug": "hand-tools",
+          "parent_id": 41
+        },
+        "brand": {
+          "id": 2,
+          "name": "Bazar 24",
+          "slug": "bazar-24"
+        },
+        "vendor": {
+          "id": 1,
+          "name": "Best_Seller",
+          "slug": "best-seller"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": true,
+        "refundable": false,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:50+06:00"
+      },
+      {
+        "id": 116,
+        "name": "Olive Green Technical Hiking Backpack",
+        "slug": "olive-green-technical-hiking-backpack",
+        "type": "simple",
+        "sku": "PRD-VYXXI6MK",
+        "label": "Sale",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Olive Green Technical Hiking Backpack-4.webp",
+        "price": 7620,
+        "regular_price": 7620,
+        "discount_percent": 0,
+        "flash": null,
+        "in_stock": true,
+        "quantity": null,
+        "show_stock": true,
+        "rating": 2.9,
+        "reviews_count": 11,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 40,
+          "name": "Outdoor & Camping",
+          "slug": "outdoor-camping",
+          "parent_id": 35
+        },
+        "brand": {
+          "id": 12,
+          "name": "Kinune",
+          "slug": "kinune"
+        },
+        "vendor": {
+          "id": 15,
+          "name": "Quality Store",
+          "slug": "quality-store"
+        },
+        "shipping": {
+          "free": false,
+          "charge": 60,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": true,
+        "refundable": true,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:50+06:00"
+      },
+      {
+        "id": 115,
+        "name": "Hiking Backpack Gear Essentials",
+        "slug": "hiking-backpack-gear-essentials",
+        "type": "simple",
+        "sku": "PRD-0YLXYEKP",
+        "label": "Hot",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Hiking Backpack Gear Essentials-3.webp",
+        "price": 15176,
+        "regular_price": 18970,
+        "discount_percent": 20,
+        "flash": {
+          "flash_sale_id": 4,
+          "ends_at": "2026-12-19T23:59:59+06:00"
+        },
+        "in_stock": true,
+        "quantity": null,
+        "show_stock": true,
+        "rating": 3.1,
+        "reviews_count": 9,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 40,
+          "name": "Outdoor & Camping",
+          "slug": "outdoor-camping",
+          "parent_id": 35
+        },
+        "brand": {
+          "id": 12,
+          "name": "Kinune",
+          "slug": "kinune"
+        },
+        "vendor": {
+          "id": 16,
+          "name": "Shohoj Supply",
+          "slug": "shohoj-supply"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": true,
+        "refundable": false,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:50+06:00"
+      },
+      {
+        "id": 114,
+        "name": "Hiking Backpack Adventure Gear Still Life",
+        "slug": "hiking-backpack-adventure-gear-still-life",
+        "type": "simple",
+        "sku": "PRD-FXXV8QYM",
+        "label": "Hot",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Hiking Backpack Adventure Gear Still Life-6.webp",
+        "price": 7930,
+        "regular_price": 7930,
+        "discount_percent": 0,
+        "flash": null,
+        "in_stock": true,
+        "quantity": 48,
+        "show_stock": false,
+        "rating": 2.9,
+        "reviews_count": 12,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 40,
+          "name": "Outdoor & Camping",
+          "slug": "outdoor-camping",
+          "parent_id": 35
+        },
+        "brand": {
+          "id": 1,
+          "name": "Apon Bazar",
+          "slug": "apon-bazar"
+        },
+        "vendor": {
+          "id": 2,
+          "name": "City Collection",
+          "slug": "city-collection"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": true,
+        "refundable": false,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:50+06:00"
+      },
+      {
+        "id": 113,
+        "name": "Camping Tent and Outdoor Gear Setup",
+        "slug": "camping-tent-and-outdoor-gear-setup",
+        "type": "simple",
+        "sku": "PRD-PGJG9DRA",
+        "label": "New",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Camping Tent and Outdoor Gear Setup-1.webp",
+        "price": 6881.6,
+        "regular_price": 7480,
+        "discount_percent": 8,
+        "flash": null,
+        "in_stock": true,
+        "quantity": 27,
+        "show_stock": true,
+        "rating": 3,
+        "reviews_count": 11,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 40,
+          "name": "Outdoor & Camping",
+          "slug": "outdoor-camping",
+          "parent_id": 35
+        },
+        "brand": {
+          "id": 13,
+          "name": "Mela",
+          "slug": "mela"
+        },
+        "vendor": {
+          "id": 8,
+          "name": "Global Store",
+          "slug": "global-store"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": false,
+        "refundable": true,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:50+06:00"
+      },
+      {
+        "id": 112,
+        "name": "Matte Black and Orange Mountain Bike",
+        "slug": "matte-black-and-orange-mountain-bike",
+        "type": "simple",
+        "sku": "PRD-WSFRWP5Z",
+        "label": "Hot",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Matte Black and Orange Mountain Bike-2.webp",
+        "price": 45920,
+        "regular_price": 45920,
+        "discount_percent": 0,
+        "flash": null,
+        "in_stock": true,
+        "quantity": 33,
+        "show_stock": true,
+        "rating": 3,
+        "reviews_count": 8,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 39,
+          "name": "Cycling",
+          "slug": "cycling",
+          "parent_id": 35
+        },
+        "brand": {
+          "id": 18,
+          "name": "Shombhar",
+          "slug": "shombhar"
+        },
+        "vendor": {
+          "id": 8,
+          "name": "Global Store",
+          "slug": "global-store"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": false,
+        "refundable": false,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:50+06:00"
+      },
+      {
+        "id": 111,
+        "name": "Textured Orange Basketball on Gray Background",
+        "slug": "textured-orange-basketball-on-gray-background",
+        "type": "simple",
+        "sku": "PRD-IQ8U6HO7",
+        "label": "Hot",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Textured Orange Basketball on Gray Background-5.webp",
+        "price": 6579,
+        "regular_price": 7740,
+        "discount_percent": 15,
+        "flash": {
+          "flash_sale_id": 6,
+          "ends_at": "2026-12-17T23:59:59+06:00"
+        },
+        "in_stock": true,
+        "quantity": 24,
+        "show_stock": false,
+        "rating": 2,
+        "reviews_count": 14,
+        "sold": 0,
+        "is_featured": false,
+        "category": {
+          "id": 38,
+          "name": "Team Sports",
+          "slug": "team-sports",
+          "parent_id": 35
+        },
+        "brand": {
+          "id": 18,
+          "name": "Shombhar",
+          "slug": "shombhar"
+        },
+        "vendor": {
+          "id": 15,
+          "name": "Quality Store",
+          "slug": "quality-store"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": false,
+        "refundable": false,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:50+06:00"
+      }
+    ],
+    "top_rated": [
+      {
+        "id": 6,
+        "name": "Modern Headphones on Illuminated Pedestal",
+        "slug": "modern-headphones-on-illuminated-pedestal",
+        "type": "simple",
+        "sku": "PRD-AEKCR7IH",
+        "label": "Sale",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Modern Headphones on Illuminated Pedestal-6.webp",
+        "price": 24082.8,
+        "regular_price": 25620,
+        "discount_percent": 6,
+        "flash": null,
+        "in_stock": true,
+        "quantity": 9,
+        "show_stock": false,
+        "rating": 2.8,
+        "reviews_count": 10,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 4,
+          "name": "Headphones",
+          "slug": "headphones",
+          "parent_id": 1
+        },
+        "brand": {
+          "id": 14,
+          "name": "Nir",
+          "slug": "nir"
+        },
+        "vendor": {
+          "id": 1,
+          "name": "Best_Seller",
+          "slug": "best-seller"
+        },
+        "shipping": {
+          "free": false,
+          "charge": 60,
+          "per_item": true,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": true,
+        "refundable": true,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      },
+      {
+        "id": 9,
+        "name": "Premium Headphones on Marble Pedestal",
+        "slug": "premium-headphones-on-marble-pedestal",
+        "type": "simple",
+        "sku": "PRD-ENYLIJOM",
+        "label": "New",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Premium Headphones on Marble Pedestal-2.webp",
+        "price": 3730,
+        "regular_price": 3730,
+        "discount_percent": 0,
+        "flash": null,
+        "in_stock": true,
+        "quantity": null,
+        "show_stock": false,
+        "rating": 2.4,
+        "reviews_count": 12,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 4,
+          "name": "Headphones",
+          "slug": "headphones",
+          "parent_id": 1
+        },
+        "brand": {
+          "id": 13,
+          "name": "Mela",
+          "slug": "mela"
+        },
+        "vendor": {
+          "id": 1,
+          "name": "Best_Seller",
+          "slug": "best-seller"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": true,
+        "refundable": false,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      },
+      {
+        "id": 15,
+        "name": "Modern Smartphone with Purple Lock Screen",
+        "slug": "modern-smartphone-with-purple-lock-screen",
+        "type": "simple",
+        "sku": "PRD-F5MLEXCI",
+        "label": "New",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Modern Smartphone with Purple Lock Screen-1.webp",
+        "price": 38092.8,
+        "regular_price": 40960,
+        "discount_percent": 7,
+        "flash": null,
+        "in_stock": true,
+        "quantity": 15,
+        "show_stock": false,
+        "rating": 2.6,
+        "reviews_count": 14,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 5,
+          "name": "Smartphones",
+          "slug": "smartphones",
+          "parent_id": 1
+        },
+        "brand": {
+          "id": 8,
+          "name": "Hat Ghor",
+          "slug": "hat-ghor"
+        },
+        "vendor": {
+          "id": 1,
+          "name": "Best_Seller",
+          "slug": "best-seller"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": false,
+        "refundable": false,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      },
+      {
+        "id": 93,
+        "name": "Warm Arc Lamp Living Room Corner",
+        "slug": "warm-arc-lamp-living-room-corner",
+        "type": "simple",
+        "sku": "PRD-5Y6GHWMS",
+        "label": "New",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Warm Arc Lamp Living Room Corner-6.webp",
+        "price": 9890,
+        "regular_price": 11500,
+        "discount_percent": 14,
+        "flash": {
+          "flash_sale_id": 6,
+          "ends_at": "2026-12-17T23:59:59+06:00"
+        },
+        "in_stock": true,
+        "quantity": null,
+        "show_stock": true,
+        "rating": 3,
+        "reviews_count": 7,
+        "sold": 0,
+        "is_featured": false,
+        "category": {
+          "id": 33,
+          "name": "Lighting",
+          "slug": "lighting",
+          "parent_id": 31
+        },
+        "brand": {
+          "id": 6,
+          "name": "Ghor Bazar",
+          "slug": "ghor-bazar"
+        },
+        "vendor": {
+          "id": 1,
+          "name": "Best_Seller",
+          "slug": "best-seller"
+        },
+        "shipping": {
+          "free": false,
+          "charge": 60,
+          "per_item": true,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": true,
+        "refundable": true,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      },
+      {
+        "id": 94,
+        "name": "Brown Leather Executive Chair",
+        "slug": "brown-leather-executive-chair",
+        "type": "simple",
+        "sku": "PRD-B3SDROYJ",
+        "label": "Sale",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Brown Leather Executive Chair-4.webp",
+        "price": 74961,
+        "regular_price": 83290,
+        "discount_percent": 10,
+        "flash": null,
+        "in_stock": true,
+        "quantity": 13,
+        "show_stock": true,
+        "rating": 3.5,
+        "reviews_count": 6,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 34,
+          "name": "Furniture",
+          "slug": "furniture",
+          "parent_id": 31
+        },
+        "brand": {
+          "id": 3,
+          "name": "Bazaro",
+          "slug": "bazaro"
+        },
+        "vendor": {
+          "id": 1,
+          "name": "Best_Seller",
+          "slug": "best-seller"
+        },
+        "shipping": {
+          "free": false,
+          "charge": 60,
+          "per_item": true,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": true,
+        "refundable": false,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      },
+      {
+        "id": 105,
+        "name": "Sleek Treadmill in Modern Home Gym",
+        "slug": "sleek-treadmill-in-modern-home-gym",
+        "type": "simple",
+        "sku": "PRD-HPQAZYXH",
+        "label": "Hot",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Sleek Treadmill in Modern Home Gym-1.webp",
+        "price": 17850,
+        "regular_price": 17850,
+        "discount_percent": 0,
+        "flash": null,
+        "in_stock": true,
+        "quantity": 27,
+        "show_stock": true,
+        "rating": 2.9,
+        "reviews_count": 7,
+        "sold": 0,
+        "is_featured": false,
+        "category": {
+          "id": 36,
+          "name": "Gym Equipment",
+          "slug": "gym-equipment",
+          "parent_id": 35
+        },
+        "brand": {
+          "id": 19,
+          "name": "Smart Heart",
+          "slug": "smart-heart"
+        },
+        "vendor": {
+          "id": 1,
+          "name": "Best_Seller",
+          "slug": "best-seller"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": false,
+        "refundable": true,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:50+06:00"
+      },
+      {
+        "id": 117,
+        "name": "Adjustable Wrench with Yellow Grip Accents",
+        "slug": "adjustable-wrench-with-yellow-grip-accents",
+        "type": "simple",
+        "sku": "PRD-DJ7EQKUN",
+        "label": "Hot",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Adjustable Wrench with Yellow Grip Accents-3.webp",
+        "price": 1862,
+        "regular_price": 1870,
+        "discount_percent": 0.4,
+        "flash": null,
+        "in_stock": true,
+        "quantity": 23,
+        "show_stock": false,
+        "rating": 3.1,
+        "reviews_count": 7,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 42,
+          "name": "Hand Tools",
+          "slug": "hand-tools",
+          "parent_id": 41
+        },
+        "brand": {
+          "id": 2,
+          "name": "Bazar 24",
+          "slug": "bazar-24"
+        },
+        "vendor": {
+          "id": 1,
+          "name": "Best_Seller",
+          "slug": "best-seller"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": true,
+        "refundable": false,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:50+06:00"
+      },
+      {
+        "id": 39,
+        "name": "RGB Gaming PC Tower Showcase",
+        "slug": "rgb-gaming-pc-tower-showcase",
+        "type": "simple",
+        "sku": "PRD-RYQAZKSH",
+        "label": "Sale",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/RGB Gaming PC Tower Showcase-5.webp",
+        "price": 127462.4,
+        "regular_price": 199160,
+        "discount_percent": 36,
+        "flash": {
+          "flash_sale_id": 5,
+          "ends_at": "2026-12-15T23:59:59+06:00"
+        },
+        "in_stock": true,
+        "quantity": null,
+        "show_stock": false,
+        "rating": 2.7,
+        "reviews_count": 7,
+        "sold": 0,
+        "is_featured": false,
+        "category": {
+          "id": 13,
+          "name": "Gaming PCs",
+          "slug": "gaming-pcs",
+          "parent_id": 11
+        },
+        "brand": {
+          "id": 9,
+          "name": "Jhot Pot",
+          "slug": "jhot-pot"
+        },
+        "vendor": {
+          "id": 2,
+          "name": "City Collection",
+          "slug": "city-collection"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": true,
+        "refundable": true,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      },
+      {
+        "id": 73,
+        "name": "Navy Checked Shirt with Antler Logo",
+        "slug": "navy-checked-shirt-with-antler-logo",
+        "type": "simple",
+        "sku": "PRD-RLNLKV4T",
+        "label": "New",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Navy Checked Shirt with Antler Logo-1.webp",
+        "price": 6140,
+        "regular_price": 6140,
+        "discount_percent": 0,
+        "flash": null,
+        "in_stock": true,
+        "quantity": null,
+        "show_stock": false,
+        "rating": 3.4,
+        "reviews_count": 11,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 24,
+          "name": "Men's Clothing",
+          "slug": "men-s-clothing",
+          "parent_id": 20
+        },
+        "brand": {
+          "id": 19,
+          "name": "Smart Heart",
+          "slug": "smart-heart"
+        },
+        "vendor": {
+          "id": 2,
+          "name": "City Collection",
+          "slug": "city-collection"
+        },
+        "shipping": {
+          "free": false,
+          "charge": 60,
+          "per_item": true,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": false,
+        "refundable": true,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      },
+      {
+        "id": 114,
+        "name": "Hiking Backpack Adventure Gear Still Life",
+        "slug": "hiking-backpack-adventure-gear-still-life",
+        "type": "simple",
+        "sku": "PRD-FXXV8QYM",
+        "label": "Hot",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Hiking Backpack Adventure Gear Still Life-6.webp",
+        "price": 7930,
+        "regular_price": 7930,
+        "discount_percent": 0,
+        "flash": null,
+        "in_stock": true,
+        "quantity": 48,
+        "show_stock": false,
+        "rating": 2.9,
+        "reviews_count": 12,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 40,
+          "name": "Outdoor & Camping",
+          "slug": "outdoor-camping",
+          "parent_id": 35
+        },
+        "brand": {
+          "id": 1,
+          "name": "Apon Bazar",
+          "slug": "apon-bazar"
+        },
+        "vendor": {
+          "id": 2,
+          "name": "City Collection",
+          "slug": "city-collection"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": true,
+        "refundable": false,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:50+06:00"
+      },
+      {
+        "id": 7,
+        "name": "Premium Black-and-Gold Headphones",
+        "slug": "premium-black-and-gold-headphones",
+        "type": "simple",
+        "sku": "PRD-QMHWZMKC",
+        "label": "Hot",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Premium Black-and-Gold Headphones-1.webp",
+        "price": 3164.7,
+        "regular_price": 4110,
+        "discount_percent": 23,
+        "flash": {
+          "flash_sale_id": 6,
+          "ends_at": "2026-12-17T23:59:59+06:00"
+        },
+        "in_stock": true,
+        "quantity": 28,
+        "show_stock": false,
+        "rating": 2.9,
+        "reviews_count": 10,
+        "sold": 0,
+        "is_featured": false,
+        "category": {
+          "id": 4,
+          "name": "Headphones",
+          "slug": "headphones",
+          "parent_id": 1
+        },
+        "brand": {
+          "id": 13,
+          "name": "Mela",
+          "slug": "mela"
+        },
+        "vendor": {
+          "id": 3,
+          "name": "Clasic Shop",
+          "slug": "clasic-shop"
+        },
+        "shipping": {
+          "free": false,
+          "charge": 60,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": true,
+        "refundable": false,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      },
+      {
+        "id": 19,
+        "name": "Samsung Galaxy A56 5G Studio Pair",
+        "slug": "samsung-galaxy-a56-5g-studio-pair",
+        "type": "simple",
+        "sku": "PRD-W7ONNRNK",
+        "label": "Hot",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Samsung Galaxy A56 5G Studio Pair-3.webp",
+        "price": 33120,
+        "regular_price": 33120,
+        "discount_percent": 0,
+        "flash": null,
+        "in_stock": true,
+        "quantity": null,
+        "show_stock": true,
+        "rating": 2.3,
+        "reviews_count": 9,
+        "sold": 0,
+        "is_featured": false,
+        "category": {
+          "id": 5,
+          "name": "Smartphones",
+          "slug": "smartphones",
+          "parent_id": 1
+        },
+        "brand": {
+          "id": 16,
+          "name": "Pochondo",
+          "slug": "pochondo"
+        },
+        "vendor": {
+          "id": 3,
+          "name": "Clasic Shop",
+          "slug": "clasic-shop"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": false,
+        "refundable": true,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      }
+    ],
+    "best_selling": [
+      {
+        "id": 6,
+        "name": "Modern Headphones on Illuminated Pedestal",
+        "slug": "modern-headphones-on-illuminated-pedestal",
+        "type": "simple",
+        "sku": "PRD-AEKCR7IH",
+        "label": "Sale",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Modern Headphones on Illuminated Pedestal-6.webp",
+        "price": 24082.8,
+        "regular_price": 25620,
+        "discount_percent": 6,
+        "flash": null,
+        "in_stock": true,
+        "quantity": 9,
+        "show_stock": false,
+        "rating": 2.8,
+        "reviews_count": 10,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 4,
+          "name": "Headphones",
+          "slug": "headphones",
+          "parent_id": 1
+        },
+        "brand": {
+          "id": 14,
+          "name": "Nir",
+          "slug": "nir"
+        },
+        "vendor": {
+          "id": 1,
+          "name": "Best_Seller",
+          "slug": "best-seller"
+        },
+        "shipping": {
+          "free": false,
+          "charge": 60,
+          "per_item": true,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": true,
+        "refundable": true,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      },
+      {
+        "id": 9,
+        "name": "Premium Headphones on Marble Pedestal",
+        "slug": "premium-headphones-on-marble-pedestal",
+        "type": "simple",
+        "sku": "PRD-ENYLIJOM",
+        "label": "New",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Premium Headphones on Marble Pedestal-2.webp",
+        "price": 3730,
+        "regular_price": 3730,
+        "discount_percent": 0,
+        "flash": null,
+        "in_stock": true,
+        "quantity": null,
+        "show_stock": false,
+        "rating": 2.4,
+        "reviews_count": 12,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 4,
+          "name": "Headphones",
+          "slug": "headphones",
+          "parent_id": 1
+        },
+        "brand": {
+          "id": 13,
+          "name": "Mela",
+          "slug": "mela"
+        },
+        "vendor": {
+          "id": 1,
+          "name": "Best_Seller",
+          "slug": "best-seller"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": true,
+        "refundable": false,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      },
+      {
+        "id": 15,
+        "name": "Modern Smartphone with Purple Lock Screen",
+        "slug": "modern-smartphone-with-purple-lock-screen",
+        "type": "simple",
+        "sku": "PRD-F5MLEXCI",
+        "label": "New",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Modern Smartphone with Purple Lock Screen-1.webp",
+        "price": 38092.8,
+        "regular_price": 40960,
+        "discount_percent": 7,
+        "flash": null,
+        "in_stock": true,
+        "quantity": 15,
+        "show_stock": false,
+        "rating": 2.6,
+        "reviews_count": 14,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 5,
+          "name": "Smartphones",
+          "slug": "smartphones",
+          "parent_id": 1
+        },
+        "brand": {
+          "id": 8,
+          "name": "Hat Ghor",
+          "slug": "hat-ghor"
+        },
+        "vendor": {
+          "id": 1,
+          "name": "Best_Seller",
+          "slug": "best-seller"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": false,
+        "refundable": false,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      },
+      {
+        "id": 93,
+        "name": "Warm Arc Lamp Living Room Corner",
+        "slug": "warm-arc-lamp-living-room-corner",
+        "type": "simple",
+        "sku": "PRD-5Y6GHWMS",
+        "label": "New",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Warm Arc Lamp Living Room Corner-6.webp",
+        "price": 9890,
+        "regular_price": 11500,
+        "discount_percent": 14,
+        "flash": {
+          "flash_sale_id": 6,
+          "ends_at": "2026-12-17T23:59:59+06:00"
+        },
+        "in_stock": true,
+        "quantity": null,
+        "show_stock": true,
+        "rating": 3,
+        "reviews_count": 7,
+        "sold": 0,
+        "is_featured": false,
+        "category": {
+          "id": 33,
+          "name": "Lighting",
+          "slug": "lighting",
+          "parent_id": 31
+        },
+        "brand": {
+          "id": 6,
+          "name": "Ghor Bazar",
+          "slug": "ghor-bazar"
+        },
+        "vendor": {
+          "id": 1,
+          "name": "Best_Seller",
+          "slug": "best-seller"
+        },
+        "shipping": {
+          "free": false,
+          "charge": 60,
+          "per_item": true,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": true,
+        "refundable": true,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      },
+      {
+        "id": 94,
+        "name": "Brown Leather Executive Chair",
+        "slug": "brown-leather-executive-chair",
+        "type": "simple",
+        "sku": "PRD-B3SDROYJ",
+        "label": "Sale",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Brown Leather Executive Chair-4.webp",
+        "price": 74961,
+        "regular_price": 83290,
+        "discount_percent": 10,
+        "flash": null,
+        "in_stock": true,
+        "quantity": 13,
+        "show_stock": true,
+        "rating": 3.5,
+        "reviews_count": 6,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 34,
+          "name": "Furniture",
+          "slug": "furniture",
+          "parent_id": 31
+        },
+        "brand": {
+          "id": 3,
+          "name": "Bazaro",
+          "slug": "bazaro"
+        },
+        "vendor": {
+          "id": 1,
+          "name": "Best_Seller",
+          "slug": "best-seller"
+        },
+        "shipping": {
+          "free": false,
+          "charge": 60,
+          "per_item": true,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": true,
+        "refundable": false,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      },
+      {
+        "id": 105,
+        "name": "Sleek Treadmill in Modern Home Gym",
+        "slug": "sleek-treadmill-in-modern-home-gym",
+        "type": "simple",
+        "sku": "PRD-HPQAZYXH",
+        "label": "Hot",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Sleek Treadmill in Modern Home Gym-1.webp",
+        "price": 17850,
+        "regular_price": 17850,
+        "discount_percent": 0,
+        "flash": null,
+        "in_stock": true,
+        "quantity": 27,
+        "show_stock": true,
+        "rating": 2.9,
+        "reviews_count": 7,
+        "sold": 0,
+        "is_featured": false,
+        "category": {
+          "id": 36,
+          "name": "Gym Equipment",
+          "slug": "gym-equipment",
+          "parent_id": 35
+        },
+        "brand": {
+          "id": 19,
+          "name": "Smart Heart",
+          "slug": "smart-heart"
+        },
+        "vendor": {
+          "id": 1,
+          "name": "Best_Seller",
+          "slug": "best-seller"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": false,
+        "refundable": true,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:50+06:00"
+      },
+      {
+        "id": 117,
+        "name": "Adjustable Wrench with Yellow Grip Accents",
+        "slug": "adjustable-wrench-with-yellow-grip-accents",
+        "type": "simple",
+        "sku": "PRD-DJ7EQKUN",
+        "label": "Hot",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Adjustable Wrench with Yellow Grip Accents-3.webp",
+        "price": 1862,
+        "regular_price": 1870,
+        "discount_percent": 0.4,
+        "flash": null,
+        "in_stock": true,
+        "quantity": 23,
+        "show_stock": false,
+        "rating": 3.1,
+        "reviews_count": 7,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 42,
+          "name": "Hand Tools",
+          "slug": "hand-tools",
+          "parent_id": 41
+        },
+        "brand": {
+          "id": 2,
+          "name": "Bazar 24",
+          "slug": "bazar-24"
+        },
+        "vendor": {
+          "id": 1,
+          "name": "Best_Seller",
+          "slug": "best-seller"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": true,
+        "refundable": false,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:50+06:00"
+      },
+      {
+        "id": 39,
+        "name": "RGB Gaming PC Tower Showcase",
+        "slug": "rgb-gaming-pc-tower-showcase",
+        "type": "simple",
+        "sku": "PRD-RYQAZKSH",
+        "label": "Sale",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/RGB Gaming PC Tower Showcase-5.webp",
+        "price": 127462.4,
+        "regular_price": 199160,
+        "discount_percent": 36,
+        "flash": {
+          "flash_sale_id": 5,
+          "ends_at": "2026-12-15T23:59:59+06:00"
+        },
+        "in_stock": true,
+        "quantity": null,
+        "show_stock": false,
+        "rating": 2.7,
+        "reviews_count": 7,
+        "sold": 0,
+        "is_featured": false,
+        "category": {
+          "id": 13,
+          "name": "Gaming PCs",
+          "slug": "gaming-pcs",
+          "parent_id": 11
+        },
+        "brand": {
+          "id": 9,
+          "name": "Jhot Pot",
+          "slug": "jhot-pot"
+        },
+        "vendor": {
+          "id": 2,
+          "name": "City Collection",
+          "slug": "city-collection"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": true,
+        "refundable": true,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      },
+      {
+        "id": 73,
+        "name": "Navy Checked Shirt with Antler Logo",
+        "slug": "navy-checked-shirt-with-antler-logo",
+        "type": "simple",
+        "sku": "PRD-RLNLKV4T",
+        "label": "New",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Navy Checked Shirt with Antler Logo-1.webp",
+        "price": 6140,
+        "regular_price": 6140,
+        "discount_percent": 0,
+        "flash": null,
+        "in_stock": true,
+        "quantity": null,
+        "show_stock": false,
+        "rating": 3.4,
+        "reviews_count": 11,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 24,
+          "name": "Men's Clothing",
+          "slug": "men-s-clothing",
+          "parent_id": 20
+        },
+        "brand": {
+          "id": 19,
+          "name": "Smart Heart",
+          "slug": "smart-heart"
+        },
+        "vendor": {
+          "id": 2,
+          "name": "City Collection",
+          "slug": "city-collection"
+        },
+        "shipping": {
+          "free": false,
+          "charge": 60,
+          "per_item": true,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": false,
+        "refundable": true,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      },
+      {
+        "id": 114,
+        "name": "Hiking Backpack Adventure Gear Still Life",
+        "slug": "hiking-backpack-adventure-gear-still-life",
+        "type": "simple",
+        "sku": "PRD-FXXV8QYM",
+        "label": "Hot",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Hiking Backpack Adventure Gear Still Life-6.webp",
+        "price": 7930,
+        "regular_price": 7930,
+        "discount_percent": 0,
+        "flash": null,
+        "in_stock": true,
+        "quantity": 48,
+        "show_stock": false,
+        "rating": 2.9,
+        "reviews_count": 12,
+        "sold": 0,
+        "is_featured": true,
+        "category": {
+          "id": 40,
+          "name": "Outdoor & Camping",
+          "slug": "outdoor-camping",
+          "parent_id": 35
+        },
+        "brand": {
+          "id": 1,
+          "name": "Apon Bazar",
+          "slug": "apon-bazar"
+        },
+        "vendor": {
+          "id": 2,
+          "name": "City Collection",
+          "slug": "city-collection"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": true,
+        "refundable": false,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:50+06:00"
+      },
+      {
+        "id": 7,
+        "name": "Premium Black-and-Gold Headphones",
+        "slug": "premium-black-and-gold-headphones",
+        "type": "simple",
+        "sku": "PRD-QMHWZMKC",
+        "label": "Hot",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Premium Black-and-Gold Headphones-1.webp",
+        "price": 3164.7,
+        "regular_price": 4110,
+        "discount_percent": 23,
+        "flash": {
+          "flash_sale_id": 6,
+          "ends_at": "2026-12-17T23:59:59+06:00"
+        },
+        "in_stock": true,
+        "quantity": 28,
+        "show_stock": false,
+        "rating": 2.9,
+        "reviews_count": 10,
+        "sold": 0,
+        "is_featured": false,
+        "category": {
+          "id": 4,
+          "name": "Headphones",
+          "slug": "headphones",
+          "parent_id": 1
+        },
+        "brand": {
+          "id": 13,
+          "name": "Mela",
+          "slug": "mela"
+        },
+        "vendor": {
+          "id": 3,
+          "name": "Clasic Shop",
+          "slug": "clasic-shop"
+        },
+        "shipping": {
+          "free": false,
+          "charge": 60,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": true,
+        "refundable": false,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      },
+      {
+        "id": 19,
+        "name": "Samsung Galaxy A56 5G Studio Pair",
+        "slug": "samsung-galaxy-a56-5g-studio-pair",
+        "type": "simple",
+        "sku": "PRD-W7ONNRNK",
+        "label": "Hot",
+        "thumbnail": "http://127.0.0.1:8001/media/product_images/Samsung Galaxy A56 5G Studio Pair-3.webp",
+        "price": 33120,
+        "regular_price": 33120,
+        "discount_percent": 0,
+        "flash": null,
+        "in_stock": true,
+        "quantity": null,
+        "show_stock": true,
+        "rating": 2.3,
+        "reviews_count": 9,
+        "sold": 0,
+        "is_featured": false,
+        "category": {
+          "id": 5,
+          "name": "Smartphones",
+          "slug": "smartphones",
+          "parent_id": 1
+        },
+        "brand": {
+          "id": 16,
+          "name": "Pochondo",
+          "slug": "pochondo"
+        },
+        "vendor": {
+          "id": 3,
+          "name": "Clasic Shop",
+          "slug": "clasic-shop"
+        },
+        "shipping": {
+          "free": true,
+          "charge": 0,
+          "per_item": false,
+          "time": 7
+        },
+        "tax_rate": 10,
+        "cash_on_delivery": false,
+        "refundable": true,
+        "min_order": 1,
+        "max_order": 100,
+        "created_at": "2026-12-12T01:10:49+06:00"
+      }
+    ],
+    "popular_searches": [
+      "smartwatch",
+      "headphones",
+      "laptop",
+      "camera",
+      "graphics card",
+      "perfume",
+      "dumbbells",
+      "air fryer",
+      "wach"
+    ],
+    "sections": [
+      {
+        "type": "main_slider"
+      },
+      {
+        "type": "features",
+        "items": [
+          {
+            "title": "Free Delivery",
+            "subtitle": "On orders over 5,000 TK"
+          },
+          {
+            "title": "Secure Payment",
+            "subtitle": "bKash, cards and cash on delivery"
+          },
+          {
+            "title": "Easy Returns",
+            "subtitle": "Easy returns within 7 days"
+          },
+          {
+            "title": "Customer Support",
+            "subtitle": "Call or chat, 9am to 10pm"
+          }
+        ]
+      },
+      {
+        "type": "categories",
+        "title": "Shop by Category",
+        "ids": [
+          24,
+          5,
+          36,
+          12,
+          21,
+          22,
+          23,
+          42,
+          34,
+          38,
+          2,
+          40
+        ]
+      },
+      {
+        "type": "flash_sale",
+        "title": "Weekend Super Sale",
+        "flash_sale_id": 4,
+        "ids": [
+          107,
+          38,
+          18,
+          69,
+          57,
+          32,
+          115,
+          14,
+          81,
+          56,
+          41
+        ]
+      },
+      {
+        "type": "banners",
+        "banners": [
+          {
+            "image": "http://127.0.0.1:8001/media/seeder_data/banners/one-banner-new-season.jpg",
+            "link": "/shop",
+            "width": 2400,
+            "height": 388,
+            "aspect_ratio": 6.1856
+          }
+        ]
+      },
+      {
+        "type": "products",
+        "title": "New Arrival",
+        "ids": [
+          122,
+          119,
+          116,
+          113,
+          110,
+          107,
+          104,
+          101,
+          98,
+          95,
+          92,
+          89,
+          86,
+          83
+        ]
+      },
+      {
+        "type": "products",
+        "title": "Electronics",
+        "category_id": 1,
+        "banners": [
+          {
+            "image": "http://127.0.0.1:8001/media/seeder_data/category_banner/electronics.jpg",
+            "link": "/shop?category=electronics",
+            "width": 880,
+            "height": 1370,
+            "aspect_ratio": 0.6423
+          }
+        ],
+        "ids": [
+          32,
+          31,
+          30,
+          29,
+          28,
+          27,
+          26,
+          25,
+          24,
+          23,
+          22,
+          21
+        ]
+      },
+      {
+        "type": "banners",
+        "banners": [
+          {
+            "image": "http://127.0.0.1:8001/media/seeder_data/ads/three_ads_banner/banner-1.jpg",
+            "link": "/shop",
+            "width": 1220,
+            "height": 440,
+            "aspect_ratio": 2.7727
+          },
+          {
+            "image": "http://127.0.0.1:8001/media/seeder_data/ads/three_ads_banner/banner-2.jpg",
+            "link": "/shop",
+            "width": 1220,
+            "height": 440,
+            "aspect_ratio": 2.7727
+          },
+          {
+            "image": "http://127.0.0.1:8001/media/seeder_data/ads/three_ads_banner/banner-3.jpg",
+            "link": "/shop",
+            "width": 1220,
+            "height": 440,
+            "aspect_ratio": 2.7727
+          }
+        ]
+      },
+      {
+        "type": "products",
+        "title": "Computers & Gaming",
+        "category_id": 11,
+        "banners": [],
+        "ids": [
+          50,
+          49,
+          48,
+          47,
+          46,
+          45,
+          44
+        ]
+      },
+      {
+        "type": "banners",
+        "banners": [
+          {
+            "image": "http://127.0.0.1:8001/media/seeder_data/banners/one-banner-gaming.jpg",
+            "link": "/shop?category=computers-gaming",
+            "width": 2400,
+            "height": 388,
+            "aspect_ratio": 6.1856
+          }
+        ]
+      },
+      {
+        "type": "products",
+        "title": "Fashion",
+        "category_id": 20,
+        "banners": [
+          {
+            "image": "http://127.0.0.1:8001/media/seeder_data/category_banner/fashion.jpg",
+            "link": "/shop?category=fashion",
+            "width": 880,
+            "height": 1370,
+            "aspect_ratio": 0.6423
+          }
+        ],
+        "ids": [
+          84,
+          83,
+          82,
+          81,
+          80,
+          79,
+          78,
+          77,
+          76,
+          75,
+          74,
+          73
+        ]
+      },
+      {
+        "type": "banners",
+        "banners": [
+          {
+            "image": "http://127.0.0.1:8001/media/seeder_data/ads/two-ads/ads-1.jpg",
+            "link": "/shop",
+            "width": 1340,
+            "height": 440,
+            "aspect_ratio": 3.0455
+          },
+          {
+            "image": "http://127.0.0.1:8001/media/seeder_data/ads/two-ads/ads-2.jpg",
+            "link": "/shop",
+            "width": 1340,
+            "height": 440,
+            "aspect_ratio": 3.0455
+          }
+        ]
+      },
+      {
+        "type": "flash_sale",
+        "title": "Midnight Deals",
+        "flash_sale_id": 5,
+        "ids": [
+          48,
+          63,
+          76,
+          60,
+          54,
+          1,
+          39,
+          77,
+          17,
+          11,
+          109,
+          51,
+          22
+        ]
+      },
+      {
+        "type": "products",
+        "title": "Beauty & Personal Care",
+        "category_id": 26,
+        "banners": [],
+        "ids": [
+          90,
+          89,
+          88,
+          87,
+          86,
+          85
+        ]
+      },
+      {
+        "type": "masonry",
+        "banners": [
+          {
+            "image": "http://127.0.0.1:8001/media/seeder_data/banners/masonry-shoes.jpg",
+            "link": "/shop",
+            "width": 1340,
+            "height": 922,
+            "aspect_ratio": 1.4534
+          },
+          {
+            "image": "http://127.0.0.1:8001/media/seeder_data/banners/masonry-audio.jpg",
+            "link": "/shop",
+            "width": 1340,
+            "height": 440,
+            "aspect_ratio": 3.0455
+          },
+          {
+            "image": "http://127.0.0.1:8001/media/seeder_data/banners/masonry-smartwatch.jpg",
+            "link": "/shop",
+            "width": 1340,
+            "height": 440,
+            "aspect_ratio": 3.0455
+          }
+        ]
+      },
+      {
+        "type": "products",
+        "title": "Best Sellers",
+        "ids": [
+          121,
+          118,
+          115,
+          112,
+          109,
+          106,
+          103,
+          100,
+          97,
+          94,
+          91,
+          88,
+          85,
+          82
+        ]
+      },
+      {
+        "type": "products",
+        "title": "Home & Kitchen",
+        "category_id": 31,
+        "banners": [
+          {
+            "image": "http://127.0.0.1:8001/media/seeder_data/category_banner/home-kitchen.jpg",
+            "link": "/shop?category=home-kitchen",
+            "width": 880,
+            "height": 1370,
+            "aspect_ratio": 0.6423
+          }
+        ],
+        "ids": [
+          98,
+          97,
+          96,
+          95,
+          94,
+          93,
+          92,
+          91
+        ]
+      },
+      {
+        "type": "masonry",
+        "banners": [
+          {
+            "image": "http://127.0.0.1:8001/media/seeder_data/banners/masonry-phones.jpg",
+            "link": "/shop?category=smartphones",
+            "width": 1340,
+            "height": 922,
+            "aspect_ratio": 1.4534
+          },
+          {
+            "image": "http://127.0.0.1:8001/media/seeder_data/banners/masonry-laptops.jpg",
+            "link": "/shop?category=laptops",
+            "width": 1340,
+            "height": 440,
+            "aspect_ratio": 3.0455
+          },
+          {
+            "image": "http://127.0.0.1:8001/media/seeder_data/banners/masonry-cameras.jpg",
+            "link": "/shop?category=cameras",
+            "width": 650,
+            "height": 440,
+            "aspect_ratio": 1.4773
+          },
+          {
+            "image": "http://127.0.0.1:8001/media/seeder_data/banners/masonry-watches.jpg",
+            "link": "/shop?category=smartwatches",
+            "width": 650,
+            "height": 440,
+            "aspect_ratio": 1.4773
+          }
+        ]
+      },
+      {
+        "type": "products",
+        "title": "Sports & Fitness",
+        "category_id": 35,
+        "banners": [],
+        "ids": [
+          116,
+          115,
+          114,
+          113,
+          112,
+          111,
+          110
+        ]
+      },
+      {
+        "type": "vendors",
+        "title": "Featured Shops",
+        "ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      {
+        "type": "brands",
+        "title": "Top Brands",
+        "ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      {
+        "type": "blogs",
+        "title": "From Our Blog",
+        "ids": [
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ]
+      }
+    ]
+  }
+}

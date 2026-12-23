@@ -50,6 +50,15 @@ class CartProvider extends ChangeNotifier {
   List<CartItem> get selected => items.where((i) => i.selected).toList();
   bool get allSelected => items.isNotEmpty && items.every((i) => i.selected);
 
+  /// The products of the saved cart, to fetch before [restore].
+  List<int> get savedIds {
+    try {
+      return [for (final j in jsonDecode(_prefs.getString('cart') ?? '[]') as List) (j as Map)['id'] as int];
+    } catch (_) {
+      return const [];
+    }
+  }
+
   /// Restores the saved cart once the catalog is loaded.
   void restore(Catalog catalog) {
     if (items.isNotEmpty) return;
@@ -172,6 +181,24 @@ class CartProvider extends ChangeNotifier {
 
   double get savings => selected.fold(0, (s, i) => s + max(0, i.product.originalPrice(options: i.options) - i.unitPrice) * i.qty);
 
+  double _shippingOf(CartItem i) {
+    final p = i.product;
+    if (p.freeShipping) return 0;
+    return p.shippingPerItem ? p.shippingCharge * i.qty : p.shippingCharge;
+  }
+
+  /// What the selected items of one store (a key of [groups]) cost, and their delivery: the
+  /// server's amounts when a fresh quote exists, otherwise a local estimate.
+  StoreTotals storeTotals(int vendorId) {
+    final q = quote;
+    // single-vendor mode: the one group is the whole order
+    if (vendorId == 0 && q != null) return (subtotal: q.subtotal, shipping: q.shipping);
+    final fromServer = q?.stores[vendorId];
+    if (fromServer != null) return fromServer;
+    final mine = selected.where((i) => vendorId == 0 || i.product.vendorId == vendorId);
+    return (subtotal: mine.fold(0.0, (s, i) => s + i.total), shipping: mine.fold(0.0, (s, i) => s + _shippingOf(i)));
+  }
+
   /// Server totals when a fresh quote exists, otherwise a local estimate.
   CartTotals totals({required bool multiVendor, ShippingMethod? shippingMethod}) {
     final g = groups(multiVendor: multiVendor, onlySelected: true);
@@ -191,9 +218,8 @@ class CartProvider extends ChangeNotifier {
     var shipping = 0.0;
     var tax = 0.0;
     for (final i in selected) {
-      final p = i.product;
-      if (!p.freeShipping) shipping += p.shippingPerItem ? p.shippingCharge * i.qty : p.shippingCharge;
-      tax += i.total * p.taxRate / 100;
+      shipping += _shippingOf(i);
+      tax += i.total * i.product.taxRate / 100;
     }
     final subtotal = selectedSubtotal;
     final discount = min(coupon?.value ?? 0.0, subtotal);

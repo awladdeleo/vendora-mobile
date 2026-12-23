@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../core/config.dart';
 import '../core/theme.dart';
 import '../core/utils.dart';
 import '../data/models.dart';
@@ -9,6 +10,7 @@ import '../state/catalog_provider.dart';
 import '../state/wishlist_provider.dart';
 import 'add_to_cart_sheet.dart';
 import 'common.dart';
+import '../screens/home/home_screen.dart' show openBanner;
 
 class WishlistButton extends StatelessWidget {
   final Product product;
@@ -64,12 +66,15 @@ class ProductCard extends StatelessWidget {
         child: InkWell(
           onTap: () => context.push(ProductDetailScreen(product: p)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(
+            // exactly the picture's shape, so no band shows above or below it
+            Flexible(
+              child: AspectRatio(
+              aspectRatio: ImageShapes.product,
               child: Stack(children: [
                 Positioned.fill(
                   // No Hero here: the same product can appear in several lists on
                   // one screen, and duplicate hero tags break page transitions.
-                  child: AppImage(p.thumbnail, fit: BoxFit.contain, padding: const EdgeInsets.all(10)),
+                  child: AppImage(p.thumbnail, fit: BoxFit.cover, background: context.cs.surface),
                 ),
                 if (p.hasDiscount) Positioned(left: 8, top: 8, child: DiscountBadge(p.activeDiscount, flash: p.onFlashSale)),
                 if (!p.hasDiscount && p.isNew)
@@ -84,6 +89,7 @@ class ProductCard extends StatelessWidget {
                     ),
                   ),
               ]),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
@@ -108,12 +114,19 @@ class ProductCard extends StatelessWidget {
                   RatingInline(p.rating, size: 11),
                   const SizedBox(width: 6),
                   Expanded(
-                    child: Text(p.sold > 0 ? '${compactNumber(p.sold)} sold' : '(${p.reviewCount})', maxLines: 1, style: context.tt.bodySmall?.copyWith(fontSize: 11)),
+                    child: Text(p.sold > 0 ? '${compactNumber(p.sold)} sold' : '(${reviewCount(p.reviewCount)})', maxLines: 1, style: context.tt.bodySmall?.copyWith(fontSize: 11)),
                   ),
                 ]),
                 const SizedBox(height: 4),
                 Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Expanded(child: PriceRow(price: p.salePrice, original: p.hasDiscount ? p.price : null, fontSize: 15)),
+                  // kept to one line: a second one would take height from the picture
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.bottomLeft,
+                      child: PriceRow(price: p.salePrice, original: p.hasDiscount ? p.price : null, fontSize: 15),
+                    ),
+                  ),
                   _QuickAdd(p),
                 ]),
               ]),
@@ -130,12 +143,18 @@ class _QuickAdd extends StatelessWidget {
   const _QuickAdd(this.p);
   @override
   Widget build(BuildContext context) => Material(
-        color: p.inStock ? context.cs.primary : context.cs.outline,
-        borderRadius: BorderRadius.circular(2),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(2),
-          onTap: p.inStock ? () => showAddToCartSheet(context, p) : null,
-          child: const Padding(padding: EdgeInsets.all(6), child: Icon(Icons.add_shopping_cart, size: 16, color: Colors.white)),
+        type: MaterialType.transparency,
+        child: Ink(
+          decoration: BoxDecoration(
+            gradient: p.inStock ? AppColors.headerGradient : null,
+            color: p.inStock ? null : context.cs.outline,
+            borderRadius: BorderRadius.circular(4),
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(4),
+            onTap: p.inStock ? () => showAddToCartSheet(context, p) : null,
+            child: Padding(padding: const EdgeInsets.all(6), child: Icon(Icons.add_shopping_cart, size: 16, color: AppColors.store.onHeader)),
+          ),
         ),
       );
 }
@@ -154,7 +173,7 @@ class ProductListTile extends StatelessWidget {
       onTap: () => context.push(ProductDetailScreen(product: p)),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Stack(children: [
-          AppImage(p.thumbnail, width: 110, height: 110, radius: 12, fit: BoxFit.contain, padding: const EdgeInsets.all(6)),
+          AppImage(p.thumbnail, width: 110 * ImageShapes.product, height: 110, radius: 12, fit: BoxFit.cover),
           if (p.hasDiscount) Positioned(left: 6, top: 6, child: DiscountBadge(p.activeDiscount, flash: p.onFlashSale)),
         ]),
         const SizedBox(width: 12),
@@ -167,7 +186,7 @@ class ProductListTile extends StatelessWidget {
             if (context.multiVendor && vendor != null) Text(vendor.name, style: context.tt.bodySmall),
             const SizedBox(height: 4),
             Row(children: [
-              RatingInline(p.rating, count: p.reviewCount, size: 12),
+              Flexible(child: RatingInline(p.rating, count: p.reviewCount, size: 12)),
               if (p.sold > 0) ...[
                 const SizedBox(width: 8),
                 Text('${compactNumber(p.sold)} sold', style: context.tt.bodySmall),
@@ -178,15 +197,6 @@ class ProductListTile extends StatelessWidget {
               Expanded(child: PriceRow(price: p.salePrice, original: p.hasDiscount ? p.price : null)),
               _QuickAdd(p),
             ]),
-            if (p.freeShipping)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Row(children: [
-                  const Icon(Icons.local_shipping_outlined, size: 14, color: AppColors.success),
-                  const SizedBox(width: 4),
-                  Text('Free shipping', style: context.tt.bodySmall?.copyWith(color: AppColors.success, fontWeight: FontWeight.w600)),
-                ]),
-              ),
           ]),
         ),
       ]),
@@ -198,16 +208,29 @@ class ProductListTile extends StatelessWidget {
 class ProductCarousel extends StatelessWidget {
   final List<Product> products;
   final double cardWidth;
-  const ProductCarousel(this.products, {super.key, this.cardWidth = 168});
+  /// A tall banner shown before the first product (the website's product-with-banner block).
+  final PromoBanner? leading;
+  const ProductCarousel(this.products, {super.key, this.cardWidth = 168, this.leading});
   @override
   Widget build(BuildContext context) => SizedBox(
-        height: cardWidth / 0.58,
+        height: productCardExtent(context, cardWidth),
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          itemCount: products.length,
+          itemCount: products.length + (leading == null ? 0 : 1),
           separatorBuilder: (_, _) => const SizedBox(width: 12),
-          itemBuilder: (_, i) => ProductCard(products[i], width: cardWidth),
+          itemBuilder: (context, i) {
+            final banner = leading;
+            if (banner == null) return ProductCard(products[i], width: cardWidth);
+            if (i > 0) return ProductCard(products[i - 1], width: cardWidth);
+            return SizedBox(
+              width: productCardExtent(context, cardWidth) * (banner.aspectRatio ?? 0.65),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: InkWell(onTap: () => openBanner(context, banner), child: AppImage(banner.image, fit: BoxFit.cover)),
+              ),
+            );
+          },
         ),
       );
 }
@@ -220,9 +243,11 @@ class SliverProductGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SliverPadding(
         padding: padding,
-        sliver: SliverGrid(
-          gridDelegate: productGridDelegate(context),
-          delegate: SliverChildBuilderDelegate((_, i) => ProductCard(products[i]), childCount: products.length),
+        sliver: SliverLayoutBuilder(
+          builder: (context, constraints) => SliverGrid(
+            gridDelegate: productGridDelegate(context, gridWidth: constraints.crossAxisExtent),
+            delegate: SliverChildBuilderDelegate((_, i) => ProductCard(products[i]), childCount: products.length),
+          ),
         ),
       );
 }

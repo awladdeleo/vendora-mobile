@@ -22,20 +22,30 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: Colors.black,
-        appBar: AppBar(
-          backgroundColor: Colors.black,
-          foregroundColor: Colors.white,
-          title: Text('${_i + 1} / ${widget.images.length}', style: const TextStyle(color: Colors.white)),
-        ),
-        body: PageView.builder(
-          controller: _ctrl,
-          itemCount: widget.images.length,
-          onPageChanged: (i) => setState(() => _i = i),
-          itemBuilder: (_, i) => InteractiveViewer(
-            maxScale: 4,
-            child: Center(child: AppImage(widget.images[i], fit: BoxFit.contain, background: Colors.black)),
+    backgroundColor: Colors.black,
+    appBar: AppBar(
+      backgroundColor: Colors.black,
+      foregroundColor: Colors.white,
+      title: Text(
+        '${_i + 1} / ${widget.images.length}',
+        style: const TextStyle(color: Colors.white),
+      ),
+    ),
+    body: PageView.builder(
+      controller: _ctrl,
+      itemCount: widget.images.length,
+      onPageChanged: (i) => setState(() => _i = i),
+      itemBuilder: (_, i) => InteractiveViewer(
+        maxScale: 4,
+        child: Center(
+          child: AppImage(
+            widget.images[i],
+            fit: BoxFit.contain,
+            background: Colors.black,
+            fullRes: true,
           ),
         ),
-      );
+      ),
+    ),
+  );
 }

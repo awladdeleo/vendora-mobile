@@ -13,6 +13,8 @@ class VendoraApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final themeMode = context.select<SettingsProvider, ThemeMode>((s) => s.themeMode);
+    // rebuild the theme when the store's colours arrive from /config
+    context.select<SettingsProvider, int>((s) => s.themeVersion);
     return MaterialApp(
       title: AppConfig.appName,
       debugShowCheckedModeBanner: false,

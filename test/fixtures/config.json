@@ -1,1 +1,359 @@
-{"data":{"api_version":"v1","store":{"name":"Vendora","tagline":"Where Sellers Meet Shoppers","description":"Your one-stop marketplace for everything you need.","logo":"http:\/\/127.0.0.1:8001\/media\/site\/ee7c892a-f839-4e3e-bf33-b616e26caf5f.png","favicon":"http:\/\/127.0.0.1:8001\/storage\/admin_file_manager\/seeder_data\/logo\/favicon.png","email":"support@vendora.com","phone":"+01673641621","address":"123 Main Street, Dhaka 1200, Bangladesh","social":{"facebook":"https:\/\/facebook.com","twitter":"https:\/\/twitter.com","instagram":"https:\/\/instagram.com","linkedin":"https:\/\/linkedin.com","youtube":"https:\/\/youtube.com"},"website":"http:\/\/127.0.0.1:8001"},"vendor_mode":"multi","multi_vendor":true,"store_vendor":null,"currency":{"base":{"code":"BDT","symbol":"TK"},"symbol_position":"before","decimals":2,"thousands_separator":",","decimal_point":".","available":[{"code":"BDT","symbol":"TK","country":"Bangladesh","exchange_rate":1},{"code":"GBP","symbol":"\u00a3","country":"United Kingdom","exchange_rate":0.0064},{"code":"INR","symbol":"\u20b9","country":"India","exchange_rate":0.7},{"code":"MYR","symbol":"RM","country":"Malaysia","exchange_rate":0.036},{"code":"SAR","symbol":"\ufdfc","country":"Saudi Arabia","exchange_rate":0.031},{"code":"USD","symbol":"$","country":"United States","exchange_rate":0.0082}]},"languages":[{"code":"en","name":"English"},{"code":"bn","name":"\u09ac\u09be\u0982\u09b2\u09be"},{"code":"hi","name":"\u0939\u093f\u0928\u094d\u0926\u0940"}],"payment_methods":[{"code":"cash on delivery","name":"Cash On Delivery","logo":"http:\/\/127.0.0.1:8001\/frontend\/payment\/cod.png","online":false,"is_default":true}],"tax":{"enabled":true,"default_rate":10},"reviews_enabled":true,"refund_days":15,"phone_login_countries":[{"dial_code":"+880","iso":"BD","name":"Bangladesh"},{"dial_code":"+91","iso":"IN","name":"India"},{"dial_code":"+966","iso":"SA","name":"Saudi Arabia"},{"dial_code":"+971","iso":"AE","name":"United Arab Emirates"},{"dial_code":"+44","iso":"GB","name":"United Kingdom"},{"dial_code":"+1","iso":"US","name":"United States"}],"support":{"categories":{"order":"Order Issue","payment":"Payment Problem","product":"Product Inquiry","shipping":"Shipping & Delivery","refund":"Refund Request","account":"Account & Profile","other":"Other"},"priorities":{"low":"Low","medium":"Medium","high":"High","urgent":"Urgent"}}}}
+{
+  "data": {
+    "api_version": "v1",
+    "store": {
+      "name": "Vendora",
+      "tagline": "Where Sellers Meet Shoppers",
+      "description": "Your one-stop marketplace for everything you need.",
+      "logo": "http://127.0.0.1:8001/media/site/ee7c892a-f839-4e3e-bf33-b616e26caf5f.png",
+      "favicon": "http://127.0.0.1:8001/storage/admin_file_manager/seeder_data/logo/favicon.png",
+      "email": "support@vendora.com",
+      "phone": "+01673641621",
+      "address": "123 Main Street, Dhaka 1200, Bangladesh",
+      "social": {
+        "facebook": "https://facebook.com",
+        "twitter": "https://twitter.com",
+        "instagram": "https://instagram.com",
+        "linkedin": "https://linkedin.com",
+        "youtube": "https://youtube.com"
+      },
+      "website": "http://127.0.0.1:8001",
+      "mobile_logo": "http://127.0.0.1:8001/media/site/mobile-logo.png"
+    },
+    "vendor_mode": "multi",
+    "multi_vendor": true,
+    "store_vendor": null,
+    "currency": {
+      "base": {
+        "code": "BDT",
+        "symbol": "TK"
+      },
+      "symbol_position": "before",
+      "decimals": 2,
+      "thousands_separator": ",",
+      "decimal_point": ".",
+      "available": [
+        {
+          "code": "BDT",
+          "symbol": "TK",
+          "country": "Bangladesh",
+          "exchange_rate": 1
+        },
+        {
+          "code": "GBP",
+          "symbol": "£",
+          "country": "United Kingdom",
+          "exchange_rate": 0.0064
+        },
+        {
+          "code": "INR",
+          "symbol": "₹",
+          "country": "India",
+          "exchange_rate": 0.7
+        },
+        {
+          "code": "MYR",
+          "symbol": "RM",
+          "country": "Malaysia",
+          "exchange_rate": 0.036
+        },
+        {
+          "code": "SAR",
+          "symbol": "﷼",
+          "country": "Saudi Arabia",
+          "exchange_rate": 0.031
+        },
+        {
+          "code": "USD",
+          "symbol": "$",
+          "country": "United States",
+          "exchange_rate": 0.0082
+        }
+      ]
+    },
+    "languages": [
+      {
+        "code": "en",
+        "name": "English"
+      },
+      {
+        "code": "bn",
+        "name": "বাংলা"
+      },
+      {
+        "code": "hi",
+        "name": "हिन्दी"
+      }
+    ],
+    "payment_methods": [
+      {
+        "code": "cash on delivery",
+        "name": "Cash On Delivery",
+        "logo": "http://127.0.0.1:8001/frontend/payment/cod.png",
+        "online": false,
+        "is_default": true
+      }
+    ],
+    "tax": {
+      "enabled": true,
+      "default_rate": 10
+    },
+    "reviews_enabled": true,
+    "refund_days": 15,
+    "phone_login_countries": [
+      {
+        "dial_code": "+880",
+        "iso": "BD",
+        "name": "Bangladesh"
+      },
+      {
+        "dial_code": "+91",
+        "iso": "IN",
+        "name": "India"
+      },
+      {
+        "dial_code": "+966",
+        "iso": "SA",
+        "name": "Saudi Arabia"
+      },
+      {
+        "dial_code": "+971",
+        "iso": "AE",
+        "name": "United Arab Emirates"
+      },
+      {
+        "dial_code": "+44",
+        "iso": "GB",
+        "name": "United Kingdom"
+      },
+      {
+        "dial_code": "+1",
+        "iso": "US",
+        "name": "United States"
+      }
+    ],
+    "support": {
+      "categories": {
+        "order": "Order Issue",
+        "payment": "Payment Problem",
+        "product": "Product Inquiry",
+        "shipping": "Shipping & Delivery",
+        "refund": "Refund Request",
+        "account": "Account & Profile",
+        "other": "Other"
+      },
+      "priorities": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "urgent": "Urgent"
+      }
+    },
+    "theme": {
+      "primary": "#5b2a86",
+      "primary_dark": "#4b226e",
+      "primary_soft": "#efeaf3",
+      "on_primary": "#ffffff",
+      "accent": "#ffaf7b",
+      "on_accent": "#1f2937",
+      "header": [
+        "#3a1c71",
+        "#d76d77"
+      ],
+      "on_header": "#ffffff",
+      "brand_gradient": [
+        "#5b2a86",
+        "#d76d77"
+      ],
+      "on_brand_gradient": "#ffffff"
+    },
+    "image_sizes": {
+      "category_logo": {
+        "width": 100,
+        "height": 100,
+        "aspect_ratio": 1
+      },
+      "category_banner": {
+        "width": 1250,
+        "height": 260,
+        "aspect_ratio": 4.8077
+      },
+      "brand_logo": {
+        "width": 100,
+        "height": 100,
+        "aspect_ratio": 1
+      },
+      "brand_banner": {
+        "width": 1250,
+        "height": 260,
+        "aspect_ratio": 4.8077
+      },
+      "vendor_logo": {
+        "width": 200,
+        "height": 200,
+        "aspect_ratio": 1
+      },
+      "vendor_banner": {
+        "width": 1250,
+        "height": 260,
+        "aspect_ratio": 4.8077
+      },
+      "product_image": {
+        "width": 936,
+        "height": 1056,
+        "aspect_ratio": 0.8864
+      },
+      "attribute_value_image": {
+        "width": 100,
+        "height": 100,
+        "aspect_ratio": 1
+      },
+      "collection_banner": {
+        "width": 1200,
+        "height": 500,
+        "aspect_ratio": 2.4
+      },
+      "menu_banner_side": {
+        "width": 240,
+        "height": 360,
+        "aspect_ratio": 0.6667
+      },
+      "menu_banner_bottom": {
+        "width": 810,
+        "height": 160,
+        "aspect_ratio": 5.0625
+      },
+      "seo_image": {
+        "width": 1200,
+        "height": 630,
+        "aspect_ratio": 1.9048
+      },
+      "blog_thumbnail": {
+        "width": 590,
+        "height": 380,
+        "aspect_ratio": 1.5526
+      },
+      "blog_banner": {
+        "width": 930,
+        "height": 500,
+        "aspect_ratio": 1.86
+      },
+      "flash_sale_banner": {
+        "width": 1600,
+        "height": 600,
+        "aspect_ratio": 2.6667
+      },
+      "flash_sale_page_banner": {
+        "width": 1920,
+        "height": 460,
+        "aspect_ratio": 4.1739
+      },
+      "shop_page_banner": {
+        "width": 1240,
+        "height": 300,
+        "aspect_ratio": 4.1333
+      },
+      "blog_page_banner": {
+        "width": 1920,
+        "height": 300,
+        "aspect_ratio": 6.4
+      },
+      "page_banner": {
+        "width": 1920,
+        "height": 300,
+        "aspect_ratio": 6.4
+      },
+      "slider_full": {
+        "width": 1903,
+        "height": 520,
+        "aspect_ratio": 3.6596
+      },
+      "slider_half": {
+        "width": 950,
+        "height": 510,
+        "aspect_ratio": 1.8627
+      },
+      "slider_half_with_ads": {
+        "width": 630,
+        "height": 510,
+        "aspect_ratio": 1.2353
+      },
+      "slider_ads": {
+        "width": 305,
+        "height": 245,
+        "aspect_ratio": 1.2449
+      },
+      "one_banner": {
+        "width": 1360,
+        "height": 220,
+        "aspect_ratio": 6.1818
+      },
+      "two_banner": {
+        "width": 670,
+        "height": 220,
+        "aspect_ratio": 3.0455
+      },
+      "three_banner": {
+        "width": 610,
+        "height": 220,
+        "aspect_ratio": 2.7727
+      },
+      "masonry_large": {
+        "width": 670,
+        "height": 461,
+        "aspect_ratio": 1.4534
+      },
+      "masonry_wide": {
+        "width": 670,
+        "height": 220,
+        "aspect_ratio": 3.0455
+      },
+      "masonry_small": {
+        "width": 325,
+        "height": 220,
+        "aspect_ratio": 1.4773
+      },
+      "sidebar_banner": {
+        "width": 260,
+        "height": 220,
+        "aspect_ratio": 1.1818
+      },
+      "product_side_banner": {
+        "width": 300,
+        "height": 685,
+        "aspect_ratio": 0.438
+      },
+      "profile_picture": {
+        "width": 200,
+        "height": 200,
+        "aspect_ratio": 1
+      },
+      "delivery_channel_logo": {
+        "width": 120,
+        "height": 80,
+        "aspect_ratio": 1.5
+      }
+    },
+    "page_banners": {
+      "shop": {
+        "image": "http://127.0.0.1:8001/frontend/images/shop/banner1.jpg",
+        "width": 2400,
+        "height": 580,
+        "aspect_ratio": 4.1379,
+        "link": null
+      },
+      "brand": {
+        "image": "http://127.0.0.1:8001/media/seeder_data/vendor_banners/nirapod-shop.jpg",
+        "width": 1875,
+        "height": 390,
+        "aspect_ratio": 4.8077
+      },
+      "vendor": {
+        "image": "http://127.0.0.1:8001/media/seeder_data/vendor_banners/kids-world.jpg",
+        "width": 1875,
+        "height": 390,
+        "aspect_ratio": 4.8077
+      }
+    }
+  }
+}

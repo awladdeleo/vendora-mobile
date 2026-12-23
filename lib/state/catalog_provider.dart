@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../data/models.dart';
@@ -58,17 +60,16 @@ class ProductFilter {
     bool? freeShippingOnly,
     int? subCategoryId,
     bool clearSub = false,
-  }) =>
-      ProductFilter(
-        brandIds: brandIds ?? this.brandIds,
-        vendorIds: vendorIds ?? this.vendorIds,
-        price: clearPrice ? null : (price ?? this.price),
-        minRating: minRating ?? this.minRating,
-        inStockOnly: inStockOnly ?? this.inStockOnly,
-        onSaleOnly: onSaleOnly ?? this.onSaleOnly,
-        freeShippingOnly: freeShippingOnly ?? this.freeShippingOnly,
-        subCategoryId: clearSub ? null : (subCategoryId ?? this.subCategoryId),
-      );
+  }) => ProductFilter(
+    brandIds: brandIds ?? this.brandIds,
+    vendorIds: vendorIds ?? this.vendorIds,
+    price: clearPrice ? null : (price ?? this.price),
+    minRating: minRating ?? this.minRating,
+    inStockOnly: inStockOnly ?? this.inStockOnly,
+    onSaleOnly: onSaleOnly ?? this.onSaleOnly,
+    freeShippingOnly: freeShippingOnly ?? this.freeShippingOnly,
+    subCategoryId: clearSub ? null : (subCategoryId ?? this.subCategoryId),
+  );
 }
 
 /// What a product listing shows: a category, a brand, a store, a flash sale
@@ -80,8 +81,7 @@ class ProductQuery {
   final int? brandId;
   final int? vendorId;
   final int? flashSaleId;
-  final bool onlyNew;
-  final bool onlyDeals;
+  final List<int>? ids; // exactly these, in this order
   const ProductQuery({
     required this.title,
     this.text,
@@ -89,8 +89,7 @@ class ProductQuery {
     this.brandId,
     this.vendorId,
     this.flashSaleId,
-    this.onlyNew = false,
-    this.onlyDeals = false,
+    this.ids,
   });
 }
 
@@ -109,6 +108,9 @@ class CatalogProvider extends ChangeNotifier {
     loading = true;
     error = null;
     notifyListeners();
+    _shelves.clear();
+    _facets.clear();
+    _missing.clear();
     try {
       data = await _repo.loadCatalog();
     } on ApiException catch (e) {
@@ -121,6 +123,30 @@ class CatalogProvider extends ChangeNotifier {
   }
 
   StoreConfig get store => c.config;
+
+  DateTime? _flashAt;
+
+  /// Fetches the flash sales again, so one the store adds shows up without
+  /// restarting the app. At most every 20 seconds unless [force].
+  Future<void> refreshFlashSales({bool force = false}) async {
+    if (data == null) return;
+    final now = DateTime.now();
+    if (!force &&
+        _flashAt != null &&
+        now.difference(_flashAt!) < const Duration(seconds: 20)) {
+      return;
+    }
+    _flashAt = now;
+    try {
+      final fresh = await _repo.flashSales();
+      // the products on the cards: a new sale's may not be loaded yet
+      await ensure([for (final f in fresh) ...f.productIds.take(4)]);
+      c.flashSales = fresh;
+      notifyListeners();
+    } on ApiException {
+      // offline: keep what is shown
+    }
+  }
 
   /// The full article (lists only carry the excerpt).
   Future<String> blogContent(BlogPost post) => _repo.blogContent(post);
@@ -135,94 +161,195 @@ class CatalogProvider extends ChangeNotifier {
     return cur?.id ?? id;
   }
 
-  // ─── Curated lists ──────────────────────────────────────────────────────
-  List<Product> get trending => [...c.products]..sort((a, b) => b.sold.compareTo(a.sold));
-  List<Product> get newArrivals => [...c.products]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-  List<Product> get topRated => [...c.products]..sort((a, b) => b.rating.compareTo(a.rating));
-  List<Product> get deals => c.products.where((p) => p.hasDiscount).toList()..sort((a, b) => b.activeDiscount.compareTo(a.activeDiscount));
-  List<Product> get recommended {
-    final list = [...c.products];
-    list.sort((a, b) => ((a.id * 7919) % 101).compareTo((b.id * 7919) % 101));
-    return list;
+  // ─── Products (read from the server, a page at a time) ────────────────
+  final Map<String, Future<List<Product>>> _shelves = {};
+  final Map<String, Future<ProductFacets>> _facets = {};
+  final Set<int> _missing = {}; // asked for, but the store no longer sells them
+
+  List<Product> get trending => c.popular;
+  List<Product> get newArrivals => c.latest;
+  List<Product> byIds(Iterable<int> ids) =>
+      ids.map(c.product).whereType<Product>().toList();
+  FlashSale? get activeFlashSale =>
+      c.flashSales.where((f) => f.active).firstOrNull;
+  List<Product> flashProducts(FlashSale fs) => byIds(fs.productIds);
+
+  Future<ProductPage> page(
+    Map<String, dynamic> query, {
+    int page = 1,
+    int perPage = 10,
+  }) async {
+    final res = await _repo.products(query, page: page, perPage: perPage);
+    data?.keep(res.items);
+    return res;
   }
 
-  FlashSale? get activeFlashSale => c.flashSales.where((f) => f.active).firstOrNull;
+  /// True while some of [ids] still have to be fetched.
+  bool pending(Iterable<int> ids) =>
+      ids.any((id) => c.product(id) == null && !_missing.contains(id));
 
-  List<Product> flashProducts(FlashSale fs) => fs.productIds.map(c.product).whereType<Product>().toList();
+  /// Fetches whichever of [ids] the app doesn't hold yet.
+  final Set<int> _asking = {};
+  Future<void> ensure(Iterable<int> ids) async {
+    final need = [
+      for (final id in ids.toSet())
+        if (c.product(id) == null &&
+            !_missing.contains(id) &&
+            !_asking.contains(id))
+          id,
+    ];
+    if (need.isEmpty) return;
+    _asking.addAll(need);
+    try {
+      for (var i = 0; i < need.length; i += 100) {
+        final chunk = need.skip(i).take(100).toList();
+        await page({'ids': chunk}, perPage: 100);
+        _missing.addAll(chunk.where((id) => c.product(id) == null));
+      }
+    } on ApiException {
+      return; // offline: try again the next time they are asked for
+    } finally {
+      _asking.removeAll(need);
+    }
+    notifyListeners();
+  }
 
-  List<Product> related(Product p) => c.products
-      .where((x) => x.id != p.id && (x.subCategoryId == p.subCategoryId || x.categoryId == p.categoryId))
-      .take(12)
-      .toList();
+  /// A short row of products (best sellers, more from a store…), fetched once.
+  Future<List<Product>> shelf(Map<String, dynamic> query, {int perPage = 10}) =>
+      _cached(
+        _shelves,
+        '$query $perPage',
+        () async => (await page(query, perPage: perPage)).items,
+      );
 
-  List<Product> byVendor(int vendorId) => c.products.where((p) => p.vendorId == vendorId).toList();
+  Future<List<Product>> related(int id) =>
+      _cached(_shelves, 'related $id', () async {
+        final list = await _repo.relatedProducts(id);
+        data?.keep(list);
+        return list;
+      });
 
-  List<Product> byIds(Iterable<int> ids) => ids.map(c.product).whereType<Product>().toList();
+  Future<T> _cached<T>(
+    Map<String, Future<T>> cache,
+    String key,
+    Future<T> Function() fetch,
+  ) {
+    final hit = cache[key];
+    if (hit != null) return hit;
+    final future = fetch();
+    cache[key] = future;
+    // a failed request is not remembered
+    future.then(
+      (_) {},
+      onError: (_) {
+        cache.remove(key);
+      },
+    );
+    return future;
+  }
+
+  Future<Product?> find(String idOrSlug) async {
+    final held = c.products
+        .where((p) => p.slug == idOrSlug || '${p.id}' == idOrSlug)
+        .firstOrNull;
+    final p = held ?? await _repo.productDetail(idOrSlug);
+    if (p != null) data?.keep([p]);
+    return p;
+  }
+
+  /// The product fresh from the server (price, stock, reviews may have changed).
+  Future<Product?> reload(Product p) async {
+    final fresh = await _repo.productDetail(p.slug.isEmpty ? p.id : p.slug);
+    if (fresh != null) {
+      data?.keep([fresh]);
+      _shelves.remove('related ${p.id}');
+    }
+    return fresh;
+  }
+
+  Future<ReviewPage> reviews(
+    int productId, {
+    int page = 1,
+    int perPage = 10,
+    int? rating,
+  }) => _repo.reviews(productId, page: page, perPage: perPage, rating: rating);
 
   // ─── Search & filter ────────────────────────────────────────────────────
-  bool _matches(Product p, String q) {
-    final t = q.toLowerCase();
-    final brand = c.brand(p.brandId)?.name.toLowerCase() ?? '';
-    final cat = c.category(p.subCategoryId)?.name.toLowerCase() ?? '';
-    return p.name.toLowerCase().contains(t) ||
-        brand.contains(t) ||
-        cat.contains(t) ||
-        p.tags.any((tag) => tag.toLowerCase().contains(t)) ||
-        (c.vendor(p.vendorId)?.name.toLowerCase().contains(t) ?? false);
+  Map<String, dynamic> _query(
+    ProductQuery q, [
+    ProductFilter f = const ProductFilter(),
+  ]) {
+    final brands = {?q.brandId, ...f.brandIds};
+    final vendors = {?q.vendorId, ...f.vendorIds};
+    return {
+      'q': (q.text?.trim().isEmpty ?? true) ? null : q.text!.trim(),
+      'category': f.subCategoryId ?? q.categoryId,
+      'brand': brands.isEmpty ? null : brands,
+      'vendor': vendors.isEmpty ? null : vendors,
+      'flash_sale': q.flashSaleId,
+      'ids': q.ids,
+      'min_price': f.price?.start.floor(),
+      'max_price': f.price?.end.ceil(),
+      'min_rating': f.minRating > 0 ? f.minRating : null,
+      'in_stock': f.inStockOnly ? 1 : null,
+      'on_sale': f.onSaleOnly ? 1 : null,
+      'free_shipping': f.freeShippingOnly ? 1 : null,
+    }..removeWhere((_, v) => v == null);
   }
 
-  List<Product> base(ProductQuery q) {
-    Iterable<Product> list = c.products;
-    if (q.flashSaleId != null) {
-      final fs = c.flashSales.firstWhere((f) => f.id == q.flashSaleId);
-      list = flashProducts(fs);
+  static const _sorts = {
+    SortOption.relevance:
+        'latest', // the server puts the best matches first for a search
+    SortOption.popular: 'popular',
+    SortOption.newest: 'latest',
+    SortOption.priceLow: 'price_asc',
+    SortOption.priceHigh: 'price_desc',
+    SortOption.rating: 'rating',
+    SortOption.discount: 'discount',
+  };
+
+  /// One page of a listing: a category, store, search… with its filters and sort.
+  Future<ProductPage> listing(
+    ProductQuery q,
+    ProductFilter f,
+    SortOption sort, {
+    int page = 1,
+    int perPage = 10,
+  }) async {
+    // a hand-picked list keeps its own order until it is sorted or filtered
+    final ids = q.ids;
+    if (ids != null && sort == SortOption.relevance && f.activeCount == 0) {
+      final chunk = ids.skip((page - 1) * perPage).take(perPage).toList();
+      if (chunk.isNotEmpty) await ensure(chunk);
+      if (pending(chunk)) throw ApiException('Could not load these products.');
+      return ProductPage(
+        items: byIds(chunk),
+        page: page,
+        lastPage: math.max(1, (ids.length / perPage).ceil()),
+        total: ids.length,
+      );
     }
-    if (q.categoryId != null) {
-      list = list.where((p) => p.categoryId == q.categoryId || p.subCategoryId == q.categoryId);
-    }
-    if (q.brandId != null) list = list.where((p) => p.brandId == q.brandId);
-    if (q.vendorId != null) list = list.where((p) => p.vendorId == q.vendorId);
-    if (q.onlyNew) list = list.where((p) => p.isNew);
-    if (q.onlyDeals) list = list.where((p) => p.hasDiscount);
-    if (q.text != null && q.text!.trim().isNotEmpty) {
-      final words = q.text!.trim().toLowerCase().split(RegExp(r'\s+'));
-      list = list.where((p) => words.every((w) => _matches(p, w)));
-    }
-    return list.toList();
+    return this.page(
+      {..._query(q, f), 'sort': _sorts[sort]},
+      page: page,
+      perPage: perPage,
+    );
   }
 
-  List<Product> apply(List<Product> list, ProductFilter f, SortOption sort) {
-    var r = list.where((p) {
-      if (f.subCategoryId != null && p.subCategoryId != f.subCategoryId) return false;
-      if (f.brandIds.isNotEmpty && !f.brandIds.contains(p.brandId)) return false;
-      if (f.vendorIds.isNotEmpty && !f.vendorIds.contains(p.vendorId)) return false;
-      if (f.price != null && (p.salePrice < f.price!.start || p.salePrice > f.price!.end)) return false;
-      if (p.rating < f.minRating) return false;
-      if (f.inStockOnly && !p.inStock) return false;
-      if (f.onSaleOnly && !p.hasDiscount) return false;
-      if (f.freeShippingOnly && !p.freeShipping) return false;
-      return true;
-    }).toList();
-    switch (sort) {
-      case SortOption.relevance:
-        break;
-      case SortOption.popular:
-        r.sort((a, b) => b.sold.compareTo(a.sold));
-      case SortOption.newest:
-        r.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-      case SortOption.priceLow:
-        r.sort((a, b) => a.salePrice.compareTo(b.salePrice));
-      case SortOption.priceHigh:
-        r.sort((a, b) => b.salePrice.compareTo(a.salePrice));
-      case SortOption.rating:
-        r.sort((a, b) => b.rating.compareTo(a.rating));
-      case SortOption.discount:
-        r.sort((a, b) => b.activeDiscount.compareTo(a.activeDiscount));
-    }
-    return r;
-  }
+  /// The price range, brands and stores found in a listing before filtering.
+  Future<ProductFacets> facets(
+    ProductQuery q,
+  ) => _cached(_facets, '${_query(q)}', () async {
+    // asked directly: its one bare product must not replace a full one in the cache
+    final res = await _repo.products({
+      ..._query(q),
+      'facets': 1,
+      'include': '',
+    }, perPage: 1);
+    return res.facets ?? const ProductFacets();
+  });
 
-  /// Live suggestions while the user types in search.
+  /// Names of categories and brands that match what is being typed.
   List<String> suggestions(String q) {
     final t = q.trim().toLowerCase();
     if (t.isEmpty) return [];
@@ -232,10 +359,6 @@ class CatalogProvider extends ChangeNotifier {
     }
     for (final b in c.brands) {
       if (b.name.toLowerCase().contains(t)) out.add(b.name);
-    }
-    for (final p in c.products) {
-      if (p.name.toLowerCase().contains(t)) out.add(p.name);
-      if (out.length > 12) break;
     }
     return out.take(10).toList();
   }

@@ -1,6 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
+import '../core/web_sign_in.dart';
 import 'api_client.dart';
 import 'catalog.dart';
 import 'json.dart';
@@ -39,16 +42,32 @@ class PaymentStatus {
 abstract class ShopRepository {
   Future<Catalog> loadCatalog();
   Future<String> blogContent(BlogPost post);
-  Future<Product?> productDetail(int id, {required int Function(int) topCategoryOf});
+
+  // Products are read from the server a page at a time
+  Future<ProductPage> products(Map<String, dynamic> query, {int page = 1, int perPage = 10});
+  Future<Product?> productDetail(Object idOrSlug);
+  Future<List<Product>> relatedProducts(int id);
+  Future<ReviewPage> reviews(int productId, {int page = 1, int perPage = 10, int? rating});
 
   // Auth
   bool get hasSession;
   set onSessionExpired(void Function()? callback);
   Future<User> login(String email, String password);
   Future<User> register({required String name, required String email, required String phone, required String password});
-  Future<User> socialLogin(String provider);
+
+  /// Sign in with a code sent by SMS: send it (returns seconds until a new one may be asked for)…
+  Future<int> sendOtp(String countryCode, String phone);
+
+  /// …then check it; the account is opened on the first sign-in.
+  Future<User> verifyOtp(String countryCode, String phone, String code);
+
+  /// Sign in with 'google' or 'facebook' on the store's own sign-in page; null when the customer closed it.
+  Future<User?> socialLogin(String provider);
   Future<User> me();
   Future<void> logout();
+
+  /// Where to push this customer's notifications; null stops them.
+  Future<void> setDeviceToken(String? token);
   Future<void> sendPasswordResetCode(String email);
   Future<void> verifyResetCode(String email, String code);
   Future<void> resetPassword(String email, String code, String password);
@@ -66,18 +85,24 @@ abstract class ShopRepository {
   Future<PaymentStatus> paymentStatus(String batch);
   Future<List<Order>> orders();
   Future<Order> order(String code);
-  Future<Order?> trackOrder(String code, String contact);
+  Future<Uint8List> invoicePdf(String code);
+  /// [contact] is the email or phone of the order; without it, one of the signed-in customer's own orders.
+  Future<Order?> trackOrder(String code, [String? contact]);
   Future<Order> cancelOrder(String code, String reason);
-  Future<RefundRequest> requestRefund({required Order order, required List<OrderItem> items, required String reason, required String details, required int photoCount});
+  Future<RefundRequest> requestRefund({required Order order, required List<OrderItem> items, required String reason, required String details, List<Uint8List> photos});
   Future<List<RefundRequest>> refunds();
-  Future<void> submitReview({required Order order, required OrderItem item, required double rating, required String comment, required int photoCount, required String userName});
+  Future<RefundRequest> refund(String id);
+
+  /// The live and upcoming flash sales, fresh from the server.
+  Future<List<FlashSale>> flashSales();
+  Future<void> submitReview({required Order order, required OrderItem item, required ReviewDraft review});
 
   // Account
   Future<List<Address>> addresses();
   Future<Address> saveAddress(Address address);
   Future<void> deleteAddress(String id);
   Future<void> setDefaultAddress(String id);
-  Future<List<AppNotification>> notifications();
+  Future<NotificationPage> notifications({int page, int perPage, NotificationTab tab});
   Future<void> markNotificationRead(String id);
   Future<void> markAllNotificationsRead();
   Future<void> deleteNotification(String id);
@@ -95,9 +120,11 @@ abstract class ShopRepository {
 /// The Laravel JSON API (`/api/v1`).
 class ApiShopRepository implements ShopRepository {
   final ApiClient api;
-  ApiShopRepository(this.api);
+  final WebSignIn webSignIn;
+  ApiShopRepository(this.api, {this.webSignIn = openWebSignIn});
 
   int _refundDays = 0;
+  int Function(int) _topCategoryOf = (id) => id;
 
   @override
   bool get hasSession => api.hasToken;
@@ -116,11 +143,11 @@ class ApiShopRepository implements ShopRepository {
 
   // ─── Catalog ────────────────────────────────────────────────────────────
 
-  static const _bannerGradients = [
-    LinearGradient(colors: [Color(0xFF6A4BFF), Color(0xFF9B3BF5)]),
-    LinearGradient(colors: [Color(0xFFFF6B9A), Color(0xFFFF8A4C)]),
-    LinearGradient(colors: [Color(0xFF12B76A), Color(0xFF0E9384)]),
-    LinearGradient(colors: [Color(0xFFF79009), Color(0xFFDC6803)]),
+  static List<Gradient> get _bannerGradients => [
+    AppColors.brandGradient,
+    const LinearGradient(colors: [Color(0xFFFF6B9A), Color(0xFFFF8A4C)]),
+    const LinearGradient(colors: [Color(0xFF12B76A), Color(0xFF0E9384)]),
+    const LinearGradient(colors: [Color(0xFFF79009), Color(0xFFDC6803)]),
   ];
 
   @override
@@ -133,7 +160,6 @@ class ApiShopRepository implements ShopRepository {
       api.get('categories'),
       api.all('brands'),
       config.multiVendor ? api.all('vendors') : Future.value(const []),
-      api.all('products', query: {'include': 'details,reviews', 'sort': 'latest'}),
       api.get('flash-sales'),
       api.get('blogs', query: {'per_page': 30}),
     ]);
@@ -161,57 +187,70 @@ class ApiShopRepository implements ShopRepository {
       return cur;
     }
 
+    _topCategoryOf = topOf;
+
     final brands = (results[2] as List).map((j) => Brand.fromJson(asMap(j))).toList();
     final vendors = (results[3] as List).map((j) => Vendor.fromJson(asMap(j))).toList();
-    final products = (results[4] as List).map((j) => Product.fromJson(asMap(j), topCategoryOf: topOf, refundDays: _refundDays)).toList();
+    final flashSales = _flashSales(results[4] as Map<String, dynamic>);
 
-    // counts the screens show
-    final brandCount = <int, int>{};
-    final vendorCount = <int, int>{};
-    for (final p in products) {
-      if (p.brandId != null) brandCount[p.brandId!] = (brandCount[p.brandId!] ?? 0) + 1;
-      vendorCount[p.vendorId] = (vendorCount[p.vendorId] ?? 0) + 1;
-    }
-    for (final b in brands) {
-      if (b.productCount == 0) b.productCount = brandCount[b.id] ?? 0;
-    }
-    for (final v in vendors) {
-      if (v.productCount == 0) v.productCount = vendorCount[v.id] ?? 0;
-    }
-    final storeVendor = config.storeVendor;
-    if (storeVendor != null) storeVendor.productCount = products.length;
+    // the website's main slider: its slides at the images' own shape, plus its ads
+    Gradient shade(int i) => _bannerGradients[i % _bannerGradients.length];
+    final sliderJson = asMap(home['slider']);
+    final slideList = sliderJson.isNotEmpty ? asList(sliderJson['slides']) : asList(home['banners']);
+    final banners = [for (var i = 0; i < slideList.length; i++) PromoBanner.fromJson(asMap(slideList[i]), shade(i))];
+    final ads = asList(sliderJson['ads']);
+    final ratio = asDouble(sliderJson['aspect_ratio']);
+    final slider = banners.isEmpty
+        ? null
+        : HomeSlider(
+            type: asString(sliderJson['type']),
+            aspectRatio: ratio > 0 ? ratio : (banners.first.aspectRatio ?? 2.4),
+            slides: banners,
+            ads: [for (var i = 0; i < ads.length; i++) PromoBanner.fromJson(asMap(ads[i]), shade(i + 1))],
+          );
 
-    final flashSales = <FlashSale>[];
-    final flashList = _list(results[5] as Map<String, dynamic>);
-    for (var i = 0; i < flashList.length; i++) {
-      flashSales.add(FlashSale.fromJson(asMap(flashList[i]), i == 0 ? AppColors.saleGradient : _bannerGradients[i % _bannerGradients.length]));
-    }
+    int? idOf(Object? v) => v == null ? null : asInt(v);
+    final sections = [
+      for (final s in asList(home['sections']).map(asMap))
+        HomeSection(
+          asString(s['type']),
+          title: asString(s['title']),
+          ids: asList(s['ids']).map((e) => asInt(e)).toList(),
+          categoryId: idOf(s['category_id']),
+          flashSaleId: idOf(s['flash_sale_id']),
+          banners: [for (final (i, b) in asList(s['banners']).indexed) PromoBanner.fromJson({...asMap(b), 'title': ''}, shade(i))],
+          features: [for (final f in asList(s['items']).map(asMap)) (asString(f['title']), asString(f['subtitle']))],
+        ),
+    ];
 
-    final banners = <PromoBanner>[];
-    final homeBanners = asList(home['banners']);
-    for (var i = 0; i < homeBanners.length; i++) {
-      final b = asMap(homeBanners[i]);
-      banners.add(PromoBanner(
-        title: asString(b['title']),
-        subtitle: asString(b['subtitle']),
-        cta: 'Shop now',
-        image: asString(b['image']),
-        gradient: _bannerGradients[i % _bannerGradients.length],
-        action: BannerAction.search,
-        value: '',
-      ));
-    }
+    // only the products the home page shows; the rest come as they are browsed
+    final first = await Future.wait([
+      products({'sort': 'latest'}, perPage: 20),
+      products({'sort': 'popular'}, perPage: 30),
+    ]);
+    final wanted = <int>{
+      for (final s in sections)
+        if (s.type == 'products' || s.type == 'flash_sale') ...s.ids,
+      for (final f in flashSales) ...f.productIds.take(4),
+    }..removeAll([...first[0].items, ...first[1].items].map((p) => p.id));
+    final referenced = await _byIds(wanted.toList());
+    if (config.storeVendor case final v?) v.productCount = first[0].total;
 
     return Catalog(
       config: config,
+      sections: sections,
       categories: categories,
       categoryById: byId,
       brands: brands,
       vendors: vendors,
-      products: products,
+      products: [...first[0].items, ...first[1].items, ...referenced],
+      latest: first[0].items,
+      popular: first[1].items,
+      totalProducts: first[0].total,
       banners: banners,
+      slider: slider,
       flashSales: flashSales,
-      blogs: _list(results[6] as Map<String, dynamic>).map((j) => BlogPost.fromJson(asMap(j))).toList(),
+      blogs: _list(results[5] as Map<String, dynamic>).map((j) => BlogPost.fromJson(asMap(j))).toList(),
       popularSearches: asList(home['popular_searches']).map((e) => asString(e)).where((e) => e.isNotEmpty).toList(),
     );
   }
@@ -219,14 +258,72 @@ class ApiShopRepository implements ShopRepository {
   @override
   Future<String> blogContent(BlogPost post) async {
     final j = _map(await api.get('blogs/${post.slug.isEmpty ? post.id : post.slug}'));
-    post.content = plainText(asString(j['content']));
+    post.content = asString(j['content']);
     return post.content;
   }
 
+  Product _product(Object? j) => Product.fromJson(asMap(j), topCategoryOf: _topCategoryOf, refundDays: _refundDays);
+
   @override
-  Future<Product?> productDetail(int id, {required int Function(int) topCategoryOf}) async {
-    final j = _map(await api.get('products/$id'));
-    return j.isEmpty ? null : Product.fromJson(j, topCategoryOf: topCategoryOf, refundDays: _refundDays);
+  Future<ProductPage> products(Map<String, dynamic> query, {int page = 1, int perPage = 10}) async {
+    final res = await api.get('products', query: {'include': 'details', ...query, 'page': page, 'per_page': perPage});
+    final meta = asMap(res['meta']);
+    final f = asMap(meta['facets']);
+    Set<int> set(Object? v) => asList(v).map((e) => asInt(e)).toSet();
+    final items = _list(res).map(_product).toList();
+    return ProductPage(
+      items: items,
+      page: page,
+      lastPage: asInt(meta['last_page'], 1),
+      total: asInt(meta['total'], items.length),
+      facets: f.isEmpty
+          ? null
+          : ProductFacets(
+              priceMin: asDouble(f['price_min']),
+              priceMax: asDouble(f['price_max']),
+              brandIds: set(f['brand_ids']),
+              vendorIds: set(f['vendor_ids']),
+              categoryIds: set(f['category_ids']),
+            ),
+    );
+  }
+
+  Future<List<Product>> _byIds(List<int> ids) async {
+    final out = <Product>[];
+    for (var i = 0; i < ids.length; i += 100) {
+      final chunk = ids.skip(i).take(100).toList();
+      out.addAll((await products({'ids': chunk}, perPage: 100)).items);
+    }
+    return out;
+  }
+
+  @override
+  Future<Product?> productDetail(Object idOrSlug) async {
+    try {
+      final j = _map(await api.get('products/${Uri.encodeComponent('$idOrSlug')}'));
+      return j.isEmpty ? null : _product(j);
+    } on ApiException {
+      return null;
+    }
+  }
+
+  @override
+  Future<List<Product>> relatedProducts(int id) async =>
+      _list(await api.get('products/$id/related', query: {'per_page': 12})).map(_product).toList();
+
+  @override
+  Future<ReviewPage> reviews(int productId, {int page = 1, int perPage = 10, int? rating}) async {
+    final res = await api.get('products/$productId/reviews', query: {'page': page, 'per_page': perPage, 'rating': rating});
+    final meta = asMap(res['meta']);
+    final stars = asMap(meta['stars']);
+    return ReviewPage(
+      items: _list(res).map((j) => Review.fromJson(asMap(j))).toList(),
+      page: page,
+      lastPage: asInt(meta['last_page'], 1),
+      average: asDouble(meta['average']),
+      count: asInt(meta['count']),
+      stars: {for (var s = 1; s <= 5; s++) s: asInt(stars['$s'])},
+    );
   }
 
   // ─── Auth ───────────────────────────────────────────────────────────────
@@ -242,6 +339,20 @@ class ApiShopRepository implements ShopRepository {
       _session(await api.post('auth/login', {'login': email, 'password': password, 'device_name': 'Vendora app'}));
 
   @override
+  Future<int> sendOtp(String countryCode, String phone) async {
+    final res = _map(await api.post('auth/otp/send', {'country_code': countryCode, 'phone': phone}));
+    return asInt(res['resend_in'], 60);
+  }
+
+  @override
+  Future<User> verifyOtp(String countryCode, String phone, String code) async => _session(await api.post('auth/otp/verify', {
+        'country_code': countryCode,
+        'phone': phone,
+        'otp_code': code,
+        'device_name': 'Vendora app',
+      }));
+
+  @override
   Future<User> register({required String name, required String email, required String phone, required String password}) async =>
       _session(await api.post('auth/register', {
         'name': name,
@@ -253,11 +364,30 @@ class ApiShopRepository implements ShopRepository {
       }));
 
   @override
-  Future<User> socialLogin(String provider) =>
-      throw ApiException('Sign in with ${provider[0].toUpperCase()}${provider.substring(1)} is only available on the website. Please use your email and password.');
+  Future<User?> socialLogin(String provider) async {
+    final failed = ApiException('The sign-in did not finish. Please try again.');
+    final secret = SignInSecret();
+    final Uri? back;
+    try {
+      back = await webSignIn(api.page('login/$provider', {'app_challenge': secret.challenge}));
+    } catch (_) {
+      throw failed; // no browser on the phone
+    }
+    if (back == null) return null;
+    final message = back.queryParameters['error'] ?? '';
+    if (message.isNotEmpty) throw ApiException(message);
+    final code = back.queryParameters['code'] ?? '';
+    if (code.isEmpty) throw failed;
+    return _session(await api.post('auth/social', {'code': code, 'verifier': secret.verifier, 'device_name': 'Vendora app'}));
+  }
 
   @override
   Future<User> me() async => User.fromJson(_map(await api.get('auth/me')));
+
+  @override
+  Future<void> setDeviceToken(String? token) async {
+    if (api.hasToken) await api.post('account/device-token', {'token': token});
+  }
 
   @override
   Future<void> logout() async {
@@ -390,12 +520,18 @@ class ApiShopRepository implements ShopRepository {
       (await api.all('orders', perPage: 50, maxPages: 10)).map((o) => Order.fromJson(asMap(o))).toList();
 
   @override
+  Future<Uint8List> invoicePdf(String code) => api.bytes('orders/${Uri.encodeComponent(code)}/invoice');
+
+  @override
   Future<Order> order(String code) async => Order.fromJson(_map(await api.get('orders/${Uri.encodeComponent(code)}')));
 
   @override
-  Future<Order?> trackOrder(String code, String contact) async {
+  Future<Order?> trackOrder(String code, [String? contact]) async {
+    // as it may be typed: "# ord-123" is ORD-123
+    final number = code.replaceAll(RegExp(r'[\s#]'), '').toUpperCase();
     try {
-      final res = _map(await api.get('track-order', query: {'order': code.trim(), 'contact': contact.trim()}));
+      if (contact == null) return await order(number);
+      final res = _map(await api.post('track-order', {'order': number, 'contact': contact.trim()}));
       return Order.fromJson(asMap(res['order']));
     } on ApiException catch (e) {
       if (e.status == 404) return null;
@@ -408,15 +544,33 @@ class ApiShopRepository implements ShopRepository {
       Order.fromJson(_map(await api.post('orders/${Uri.encodeComponent(code)}/cancel', {'reason': reason})));
 
   @override
-  Future<RefundRequest> requestRefund({required Order order, required List<OrderItem> items, required String reason, required String details, required int photoCount}) async {
+  Future<RefundRequest> requestRefund({required Order order, required List<OrderItem> items, required String reason, required String details, List<Uint8List> photos = const []}) async {
     RefundRequest? last;
     final text = [reason, details.trim()].where((s) => s.isNotEmpty).join('\n');
     for (final item in items) {
-      last = RefundRequest.fromJson(_map(await api.post('order-items/${item.key}/refund', {'reason': text})));
+      last = RefundRequest.fromJson(_map(await api.upload('order-items/${item.key}/refund', {'reason': text}, files: {'images[]': photos})));
       item.refundRequested = true;
     }
     if (last == null) throw ApiException('Choose at least one item.');
     return last;
+  }
+
+  List<FlashSale> _flashSales(Map<String, dynamic> res) {
+    final list = _list(res);
+    return [
+      for (var i = 0; i < list.length; i++)
+        FlashSale.fromJson(asMap(list[i]), i == 0 ? AppColors.saleGradient : _bannerGradients[i % _bannerGradients.length]),
+    ];
+  }
+
+  @override
+  Future<List<FlashSale>> flashSales() async => _flashSales(await api.get('flash-sales'));
+
+  @override
+  Future<RefundRequest> refund(String id) async {
+    final j = Map<String, dynamic>.of(_map(await api.get('refunds/$id')));
+    j['photos'] = [for (final u in asList(j['photos'])) api.onServer(asString(u))];
+    return RefundRequest.fromJson(j);
   }
 
   @override
@@ -424,12 +578,8 @@ class ApiShopRepository implements ShopRepository {
       (await api.all('refunds', perPage: 50, maxPages: 10)).map((r) => RefundRequest.fromJson(asMap(r))).toList();
 
   @override
-  Future<void> submitReview({required Order order, required OrderItem item, required double rating, required String comment, required int photoCount, required String userName}) async {
-    await api.post('order-items/${item.key}/review', {
-      'product_rating': rating.round().clamp(1, 5),
-      if (comment.trim().isNotEmpty) 'product_review': comment.trim(),
-      'anonymous': userName == 'Anonymous',
-    });
+  Future<void> submitReview({required Order order, required OrderItem item, required ReviewDraft review}) async {
+    await api.upload('order-items/${item.key}/review', review.toApi(), files: {'images[]': review.photos});
     item.reviewed = true;
   }
 
@@ -451,17 +601,29 @@ class ApiShopRepository implements ShopRepository {
   Future<void> setDefaultAddress(String id) => api.post('addresses/$id/default');
 
   @override
-  Future<List<AppNotification>> notifications() async =>
-      _list(await api.get('notifications', query: {'per_page': 50})).map((n) => AppNotification.fromJson(asMap(n))).toList();
+  Future<NotificationPage> notifications({int page = 1, int perPage = 10, NotificationTab tab = NotificationTab.all}) async {
+    final res = await api.get('notifications', query: {
+      'page': page,
+      'per_page': perPage,
+      if (tab == NotificationTab.unread) 'unread': 1 else if (tab != NotificationTab.all) 'group': tab.name,
+    });
+    final items = _list(res).map((n) => AppNotification.fromJson(asMap(n))).toList();
+    final meta = asMap(res['meta']);
+    return (
+      items: items,
+      more: page < asInt(meta['last_page'], 1),
+      unread: asInt(meta['unread'], items.where((n) => !n.read).length),
+    );
+  }
 
   @override
-  Future<void> markNotificationRead(String id) => api.post('notifications/$id/read');
+  Future<void> markNotificationRead(String id) async => await api.post('notifications/$id/read');
 
   @override
-  Future<void> markAllNotificationsRead() => api.post('notifications/read-all');
+  Future<void> markAllNotificationsRead() async => await api.post('notifications/read-all');
 
   @override
-  Future<void> deleteNotification(String id) => api.delete('notifications/$id');
+  Future<void> deleteNotification(String id) async => await api.delete('notifications/$id');
 
   @override
   Future<List<SupportTicket>> tickets() async =>

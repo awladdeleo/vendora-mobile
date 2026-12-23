@@ -34,8 +34,11 @@ extension ContextX on BuildContext {
         const SizedBox(width: 10),
         Expanded(child: Text(message)),
       ]),
-      backgroundColor: error ? AppColors.danger : const Color(0xFF1D2939),
+      backgroundColor: error ? AppColors.danger : AppColors.primaryDark,
       action: action,
+      // one with a button would otherwise stay until it is pressed
+      persist: false,
+      dismissDirection: DismissDirection.horizontal,
       duration: const Duration(milliseconds: 2600),
     ));
   }

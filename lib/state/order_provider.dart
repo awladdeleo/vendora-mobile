@@ -11,6 +11,9 @@ class OrderProvider extends ChangeNotifier {
   List<RefundRequest> refunds = [];
   bool loading = false;
   bool loaded = false;
+
+  /// First load still running: screens show a skeleton.
+  bool get waiting => loading && !loaded;
   String? error;
 
   Future<void> load({bool force = false}) async {
@@ -21,7 +24,15 @@ class OrderProvider extends ChangeNotifier {
     Future.microtask(notifyListeners);
     try {
       final results = await Future.wait([_repo.orders(), _repo.refunds()]);
-      orders = results[0] as List<Order>;
+      final fresh = results[0] as List<Order>;
+      // the list has no history: keep what an opened order already loaded
+      for (final o in fresh) {
+        final old = orders.where((x) => x.code == o.code && x.status == o.status).firstOrNull;
+        if (old == null) continue;
+        if (old.history.length > o.history.length) o.history = old.history;
+        o.delivery ??= old.delivery;
+      }
+      orders = fresh;
       refunds = results[1] as List<RefundRequest>;
       loaded = true;
     } on ApiException catch (e) {
@@ -38,7 +49,16 @@ class OrderProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  List<Order> byStatus(OrderStatus? s) => s == null ? orders : orders.where((o) => o.status == s).toList();
+  /// The Returned tab also has delivered orders with a returned item: a
+  /// return is asked for an item, the order itself stays delivered.
+  List<Order> byStatus(OrderStatus? s) => switch (s) {
+        null => orders,
+        OrderStatus.returned => orders.where((o) => o.status == s || o.items.any((i) => i.refundStatus != null)).toList(),
+        _ => orders.where((o) => o.status == s).toList(),
+      };
+
+  /// One request with its photos and history.
+  Future<RefundRequest> refund(String id) => _repo.refund(id);
   int countWhere(bool Function(Order) f) => orders.where(f).length;
 
   /// Places the order. One checkout may create one order per store; the
@@ -59,9 +79,12 @@ class OrderProvider extends ChangeNotifier {
     return s;
   }
 
-  Future<Order> refresh(Order o) async {
-    final fresh = await _repo.order(o.code);
-    final i = orders.indexWhere((x) => x.code == o.code);
+  Future<Order> refresh(Order o) => open(o.code);
+
+  /// The whole order from the server, also when the list does not have it.
+  Future<Order> open(String code) async {
+    final fresh = await _repo.order(code);
+    final i = orders.indexWhere((x) => x.code == fresh.code);
     if (i >= 0) orders[i] = fresh;
     notifyListeners();
     return fresh;
@@ -75,17 +98,17 @@ class OrderProvider extends ChangeNotifier {
     return fresh;
   }
 
-  Future<Order?> track(String code, String contact) => _repo.trackOrder(code, contact);
+  Future<Order?> track(String code, [String? contact]) => _repo.trackOrder(code, contact);
 
-  Future<RefundRequest> requestRefund(Order o, List<OrderItem> items, String reason, String details, int photos) async {
-    final r = await _repo.requestRefund(order: o, items: items, reason: reason, details: details, photoCount: photos);
+  Future<RefundRequest> requestRefund(Order o, List<OrderItem> items, String reason, String details, List<Uint8List> photos) async {
+    final r = await _repo.requestRefund(order: o, items: items, reason: reason, details: details, photos: photos);
     refunds = await _repo.refunds();
     notifyListeners();
     return r;
   }
 
-  Future<void> review(Order o, OrderItem item, double rating, String comment, int photos, String userName) async {
-    await _repo.submitReview(order: o, item: item, rating: rating, comment: comment, photoCount: photos, userName: userName);
+  Future<void> review(Order o, OrderItem item, ReviewDraft review) async {
+    await _repo.submitReview(order: o, item: item, review: review);
     notifyListeners();
   }
 }

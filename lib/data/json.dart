@@ -48,6 +48,20 @@ int stockOf(Map<String, dynamic> j) {
   return q <= 0 && j['in_stock'] == true ? 9999 : q;
 }
 
+/// &amp; → &, &#8217; → ’ and so on.
+String decodeEntities(String s) {
+  const entities = {'&nbsp;': ' ', '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&rsquo;': "'", '&lsquo;': "'", '&ldquo;': '"', '&rdquo;': '"', '&ndash;': '–', '&mdash;': '—'};
+  entities.forEach((k, v) {
+    if (k != '&amp;') s = s.replaceAll(k, v);
+  });
+  s = s.replaceAllMapped(RegExp(r'&#(x?)([0-9a-fA-F]{1,6});'), (m) {
+    final code = int.tryParse(m[2]!, radix: m[1]!.isEmpty ? 10 : 16);
+    return code == null || code > 0x10FFFF ? m[0]! : String.fromCharCode(code);
+  });
+  // last, so that an escaped entity is not decoded twice
+  return s.replaceAll('&amp;', '&');
+}
+
 /// HTML from the admin editor as plain text.
 String plainText(String html) {
   if (html.isEmpty) return html;
@@ -56,8 +70,7 @@ String plainText(String html) {
       .replaceAll(RegExp(r'</\s*(p|div|li|h[1-6])\s*>', caseSensitive: false), '\n')
       .replaceAll(RegExp(r'<li[^>]*>', caseSensitive: false), '• ')
       .replaceAll(RegExp(r'<[^>]+>'), '');
-  const entities = {'&nbsp;': ' ', '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&rsquo;': "'", '&lsquo;': "'", '&ldquo;': '"', '&rdquo;': '"', '&ndash;': '–', '&mdash;': '—'};
-  entities.forEach((k, v) => s = s.replaceAll(k, v));
+  s = decodeEntities(s);
   return s.replaceAll(RegExp(r'[ \t]+'), ' ').replaceAll(RegExp(r'\n\s*\n+'), '\n\n').trim();
 }
 

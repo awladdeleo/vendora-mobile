@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import 'json.dart';
@@ -54,8 +56,9 @@ class Brand {
   final String slug;
   final Color color;
   final String image;
+  final String banner;
   int productCount;
-  Brand({required this.id, required this.name, required this.color, this.slug = '', this.image = '', this.productCount = 0});
+  Brand({required this.id, required this.name, required this.color, this.slug = '', this.image = '', this.banner = '', this.productCount = 0});
   String get initials => name.split(' ').take(2).map((w) => w.isEmpty ? '' : w[0]).join().toUpperCase();
 
   factory Brand.fromJson(Map<String, dynamic> j) => Brand(
@@ -64,6 +67,7 @@ class Brand {
         slug: asString(j['slug']),
         color: paletteColor(asInt(j['id']) + 3),
         image: asString(j['image']),
+        banner: asString(j['banner']),
         productCount: asInt(j['products_count']),
       );
 }
@@ -213,6 +217,8 @@ class Product {
   final double currentPrice; // what the shopper pays now (flash / discount applied)
   final double discountPercent;
   final int stock;
+  /// The admin's "Show stock quantity": when off, only "In stock" is shown.
+  final bool showStock;
   final List<String> tags;
   final List<String> images;
   final String thumbnail;
@@ -266,6 +272,7 @@ class Product {
     required this.reviews,
     required this.rating,
     this.slug = '',
+    this.showStock = false,
     this.vendorName = '',
     double? currentPrice,
     this.maxOrderQty,
@@ -317,6 +324,7 @@ class Product {
       price: asDouble(j['regular_price']),
       currentPrice: asDouble(j['price']),
       discountPercent: discount,
+      showStock: j['show_stock'] == true,
       stock: stockOf(j),
       tags: const [],
       images: images.isEmpty ? [thumbnail] : images,
@@ -359,6 +367,21 @@ class Product {
   bool get isVariable => variations.isNotEmpty;
   bool get inStock => isVariable ? variations.any((v) => v.stock > 0) : stock > 0;
   bool get lowStock => stock > 0 && stock <= 10;
+
+  /// "Always Stock In" products have no count (see stockOf).
+  static const unlimited = 9999;
+
+  /// What the shop shows about stock, like the website: the count only when
+  /// the admin allows it and the product has one.
+  String stockLabel([int? count]) {
+    final n = count ?? stock;
+    if (n <= 0) return 'Out of stock';
+    if (!showStock || n >= unlimited) return 'In stock';
+    return n <= 10 ? 'Only $n left' : 'In stock ($n available)';
+  }
+
+  /// The count may be shown: the admin allows it and there is one.
+  bool countShown([int? count]) => showStock && (count ?? stock) > 0 && (count ?? stock) < unlimited;
   bool get isNew => DateTime.now().difference(createdAt).inDays <= 30;
   bool get onFlashSale => flash != null && flash!.active;
 
@@ -468,7 +491,7 @@ class FlashSale {
   }
 }
 
-enum BannerAction { category, flashSale, vendor, search, brand }
+enum BannerAction { category, flashSale, vendor, search, brand, product, shop }
 
 class PromoBanner {
   final String title;
@@ -478,6 +501,8 @@ class PromoBanner {
   final Gradient gradient;
   final BannerAction action;
   final String value;
+  final double? aspectRatio; // width / height of the image
+
   const PromoBanner({
     required this.title,
     required this.subtitle,
@@ -486,7 +511,61 @@ class PromoBanner {
     required this.gradient,
     required this.action,
     required this.value,
+    this.aspectRatio,
   });
+
+  /// A slide or ad from `GET /home`; its website link decides where a tap goes.
+  factory PromoBanner.fromJson(Map<String, dynamic> j, Gradient gradient) {
+    final (action, value) = linkAction(asString(j['link']));
+    final ratio = asDouble(j['aspect_ratio']);
+    return PromoBanner(
+      title: asString(j['title']),
+      subtitle: asString(j['subtitle']),
+      cta: asString(j['button_text'], 'Shop now'),
+      image: asString(j['image']),
+      gradient: gradient,
+      action: action,
+      value: value,
+      aspectRatio: ratio > 0 ? ratio : null,
+    );
+  }
+
+  /// A website link (`/product/x`, `/shop?category=y`, `/brand/z`…) as an app action.
+  static (BannerAction, String) linkAction(String link) {
+    final uri = Uri.tryParse(link.trim());
+    if (uri == null || link.trim().isEmpty) return (BannerAction.search, '');
+    final seg = uri.pathSegments.where((s) => s.isNotEmpty).toList();
+    final q = uri.queryParameters;
+    String at(int i) => seg.length > i ? Uri.decodeComponent(seg[i]) : '';
+    switch (at(0)) {
+      case 'product':
+        if (at(1).isNotEmpty) return (BannerAction.product, at(1));
+      case 'brand':
+        if (at(1).isNotEmpty) return (BannerAction.brand, at(1));
+      case 'store':
+        if (at(1).isNotEmpty) return (BannerAction.vendor, at(1));
+      case 'flash-sales':
+      case 'flash-sale':
+        return (BannerAction.flashSale, at(1));
+      case 'shop':
+        final cat = q['category'] ?? q['categories'] ?? '';
+        if (cat.isNotEmpty) return (BannerAction.category, cat);
+        final text = q['search'] ?? q['q'] ?? q['keyword'] ?? '';
+        if (text.isNotEmpty) return (BannerAction.search, text);
+        return (BannerAction.shop, '');
+    }
+    return (BannerAction.search, '');
+  }
+}
+
+/// The website's main slider (Settings > main slider): the shape of its images and
+/// the two ads beside it ("Half Body With 2 Ads").
+class HomeSlider {
+  final String type;
+  final double aspectRatio; // width / height of the slide images
+  final List<PromoBanner> slides;
+  final List<PromoBanner> ads;
+  const HomeSlider({required this.type, required this.aspectRatio, required this.slides, this.ads = const []});
 }
 
 class BlogPost {
@@ -496,7 +575,7 @@ class BlogPost {
   final String category;
   final String image;
   final String excerpt;
-  String content; // loaded when the post is opened
+  String content; // HTML, loaded when the post is opened
   final String author;
   final DateTime date;
   final int readMinutes;
@@ -520,7 +599,7 @@ class BlogPost {
         category: asString(asMap(j['category'])['name'], 'Blog'),
         image: asString(j['thumbnail'], asString(j['banner'])),
         excerpt: plainText(asString(j['excerpt'])),
-        content: plainText(asString(j['content'])),
+        content: asString(j['content']),
         author: asString(j['author'], 'Editorial team'),
         date: asDate(j['published_at']) ?? DateTime.now(),
         readMinutes: asInt(j['read_minutes'], 1),
@@ -579,6 +658,9 @@ class CartItem {
 }
 
 /// The server's price for the selected cart lines (`POST /cart/quote`).
+/// One store's part of the cart: its items and what it charges to deliver them.
+typedef StoreTotals = ({double subtotal, double shipping});
+
 class CartQuote {
   final double subtotal;
   final double discount;
@@ -588,6 +670,7 @@ class CartQuote {
   final List<String> problems; // lines the server could not sell
   final List<PaymentMethod> paymentMethods;
   final String? couponError;
+  final Map<int, StoreTotals> stores; // by vendor id; empty in single-vendor mode
   const CartQuote({
     required this.subtotal,
     required this.discount,
@@ -597,6 +680,7 @@ class CartQuote {
     this.problems = const [],
     this.paymentMethods = const [],
     this.couponError,
+    this.stores = const {},
   });
 
   factory CartQuote.fromJson(Map<String, dynamic> j) {
@@ -606,7 +690,15 @@ class CartQuote {
       'unavailable': 'is no longer available',
       'variation_required': 'needs a size / colour',
     };
+    final stores = <int, StoreTotals>{};
+    for (final line in asList(j['items']).map(asMap)) {
+      if (line['vendor'] == null) continue;
+      final id = asInt(asMap(line['vendor'])['id']);
+      final sum = stores[id] ?? (subtotal: 0.0, shipping: 0.0);
+      stores[id] = (subtotal: sum.subtotal + asDouble(line['subtotal']), shipping: sum.shipping + asDouble(line['shipping']));
+    }
     return CartQuote(
+      stores: stores,
       subtotal: asDouble(t['subtotal']),
       discount: asDouble(t['discount']),
       tax: asDouble(t['tax']),
@@ -647,6 +739,9 @@ class Address {
   });
 
   String get full => [line1, area, '$city $zip'.trim(), country].where((s) => s.isNotEmpty).join(', ');
+
+  /// Name and phone, whichever there are: the server keeps no name with an address.
+  String get contact => [name, phone].where((s) => s.trim().isNotEmpty).join(' · ');
 
   /// The single address line the server keeps.
   String get addressLine => [line1, area, city].where((s) => s.trim().isNotEmpty).join(', ');
@@ -783,8 +878,15 @@ class OrderItem {
   final Map<String, String> options;
   final int vendorId;
   final String status;
+
+  /// Why the seller or the store took it out of the order.
+  final String cancelReason;
   bool reviewed;
   bool refundRequested;
+
+  /// Where its return stands; null when none was asked for.
+  final RefundStatus? refundStatus;
+  final String refundId; // its return request, to open it
   final bool canReviewItem;
   final bool canRefundItem;
   OrderItem({
@@ -797,14 +899,21 @@ class OrderItem {
     required this.vendorId,
     this.key = '',
     this.status = '',
+    this.cancelReason = '',
     this.reviewed = false,
     this.refundRequested = false,
+    this.refundStatus,
+    this.refundId = '',
     this.canReviewItem = false,
     this.canRefundItem = false,
   });
   double get total => price * qty;
 
+  /// Taken out of the order: not delivered, not paid for, no review or return.
+  bool get cancelled => status.toLowerCase() == 'cancelled';
+
   factory OrderItem.fromJson(Map<String, dynamic> j) {
+    final live = asString(j['status']).toLowerCase() != 'cancelled';
     final variation = asString(j['variation_name']);
     return OrderItem(
       key: asString(j['key']),
@@ -816,12 +925,66 @@ class OrderItem {
       options: variation.isEmpty ? const {} : {'Variant': variation},
       vendorId: asInt(j['vendor_id']),
       status: asString(j['status']),
+      cancelReason: asString(j['cancel_reason']),
       reviewed: j['reviewed'] == true,
       refundRequested: j['refund'] != null,
-      canReviewItem: j['can_review'] == true,
-      canRefundItem: j['can_refund'] == true,
+      refundStatus: j['refund'] is Map ? RefundStatus.fromLabel(asString((j['refund'] as Map)['status'])) : null,
+      refundId: j['refund'] is Map ? asString((j['refund'] as Map)['id']) : '',
+      canReviewItem: live && j['can_review'] == true,
+      canRefundItem: live && j['can_refund'] == true,
     );
   }
+}
+
+/// What the customer thinks of the seller: the website's three faces.
+enum SellerMood {
+  negative('Negative'),
+  neutral('Neutral'),
+  positive('Positive');
+
+  const SellerMood(this.label);
+  final String label;
+}
+
+/// A review being written for a delivered item: the product, its seller and
+/// the delivery, as on the website.
+class ReviewDraft {
+  /// The words for 1 to 5 stars.
+  static const words = ['Very Poor', 'Poor', 'Neutral', 'Satisfactory', 'Delightful'];
+  static const maxPhotos = 5;
+
+  final int productRating;
+  final String productText;
+  final List<Uint8List> photos;
+
+  /// Null when the shop has one seller only: there is no seller to rate.
+  final SellerMood? seller;
+  final String sellerText;
+  final int deliveryRating;
+  final String deliveryText;
+  final bool anonymous;
+  const ReviewDraft({
+    this.productRating = 5,
+    this.productText = '',
+    this.photos = const [],
+    this.seller,
+    this.sellerText = '',
+    this.deliveryRating = 5,
+    this.deliveryText = '',
+    this.anonymous = false,
+  });
+
+  Map<String, String> toApi() => {
+        'product_rating': '$productRating',
+        'product_review_type': words[productRating - 1],
+        if (productText.trim().isNotEmpty) 'product_review': productText.trim(),
+        if (seller != null) 'seller_review_type': seller!.label,
+        if (seller != null && sellerText.trim().isNotEmpty) 'seller_review': sellerText.trim(),
+        'delivery_rating': '$deliveryRating',
+        'delivery_review_type': words[deliveryRating - 1],
+        if (deliveryText.trim().isNotEmpty) 'delivery_review': deliveryText.trim(),
+        'anonymous': anonymous ? '1' : '0',
+      };
 }
 
 class OrderHistory {
@@ -831,17 +994,91 @@ class OrderHistory {
   const OrderHistory(this.status, this.date, this.note);
 }
 
-/// The step an order-history entry ("Order Placed", "Shipped"…) belongs to.
-OrderStatus historyStatus(String action, OrderStatus current) {
+/// The step an order-history entry belongs to; null when it is not a step
+/// (payments, refunds). The server files several steps under "Processing",
+/// so those are told apart by their text.
+OrderStatus? historyStatus(String action, String description) {
   final a = action.toLowerCase();
-  if (a.contains('cancel')) return OrderStatus.cancelled;
-  if (a.contains('return') || a.contains('refund')) return OrderStatus.returned;
+  final d = description.toLowerCase();
+  if (a.contains('payment') || a.contains('refund')) return null;
+  if (a.contains('cancel')) return d.contains('returned') ? OrderStatus.returned : OrderStatus.cancelled;
+  if (a.contains('return')) return OrderStatus.returned;
   if (a.contains('deliver')) return OrderStatus.delivered;
-  if (a.contains('ship')) return a.contains('ready') ? OrderStatus.readyToShip : OrderStatus.shipped;
-  if (a.contains('ready') || a.contains('pack')) return OrderStatus.readyToShip;
-  if (a.contains('confirm') || a.contains('paid') || a.contains('payment')) return OrderStatus.confirmed;
-  return OrderStatus.pending;
+  if (a.contains('shipped')) return OrderStatus.shipped;
+  if (d.contains('shipment cancelled')) return null;
+  if (a.contains('ready') || d.contains('ready to ship')) return OrderStatus.readyToShip;
+  if (a.contains('confirm') || d.contains('has been confirmed')) return OrderStatus.confirmed;
+  return d.contains('pending') || a.contains('placed') ? OrderStatus.pending : null;
 }
+
+/// Who brings an order and how far it is (the website's delivery card).
+/// A server without this leaves everything but the tracking empty.
+class Delivery {
+  final String number;
+  final String status;
+  final String trackingId;
+  final String trackingLink;
+  final String partner; // a courier, or "<store> delivery"
+  final String partnerPhone;
+  final String partnerLogo; // a courier's logo; empty for the store's own delivery
+  final bool inHouse; // delivered by the store's own people
+  final String person; // the store's own delivery person
+  final String personPhone; // only while the parcel is on the road
+  final DateTime? expected;
+  final DateTime? delivered;
+  final List<({String status, DateTime date})> updates; // newest first
+  const Delivery({
+    this.number = '',
+    this.status = '',
+    this.trackingId = '',
+    this.trackingLink = '',
+    this.partner = '',
+    this.partnerPhone = '',
+    this.partnerLogo = '',
+    this.inHouse = false,
+    this.person = '',
+    this.personPhone = '',
+    this.expected,
+    this.delivered,
+    this.updates = const [],
+  });
+
+  bool get stopped => status == 'Returned' || status == 'Cancelled';
+
+  static String label(String status) => switch (status) {
+        'Pending' => 'Packed',
+        'Confirm' => 'Confirmed for delivery',
+        'Picked' => 'Picked up',
+        'Shipped' => 'On the way',
+        _ => status,
+      };
+
+  factory Delivery.fromJson(Map<String, dynamic> j) {
+    final partner = asMap(j['partner']);
+    final person = asMap(j['delivery_person']);
+    return Delivery(
+      number: asString(j['number']),
+      status: asString(j['status']),
+      trackingId: asString(j['tracking_id']),
+      trackingLink: asString(j['tracking_link']),
+      partner: asString(partner['name'], asString(j['courier'])),
+      partnerPhone: asString(partner['phone']),
+      partnerLogo: asString(partner['logo']),
+      inHouse: partner['in_house'] == true,
+      person: asString(person['name']),
+      personPhone: asString(person['phone']),
+      expected: asDate(j['estimated_at']),
+      delivered: asDate(j['delivered_at']),
+      updates: [
+        for (final u in asList(j['updates']).map(asMap))
+          if (asDate(u['date']) case final at?) (status: asString(u['status']), date: at),
+      ],
+    );
+  }
+}
+
+/// One step of an order's progress. [date] is null when the server has none.
+typedef OrderStep = ({OrderStatus status, DateTime? date, bool reached, bool current});
 
 class Order {
   final String code;
@@ -858,10 +1095,14 @@ class Order {
   final double discount;
   final double tax;
   final double grandTotal;
+
+  /// What cancelled items took off the bill; [grandTotal] is already without it.
+  final double cancelledTotal;
   final String? couponCode;
   final String note;
   final String? trackingNumber;
-  final List<OrderHistory> history;
+  Delivery? delivery; // null until it is handed over, and in the orders list
+  List<OrderHistory> history;
   final bool cancellable;
   final String vendorName;
   final int vendorId;
@@ -883,9 +1124,11 @@ class Order {
     required this.history,
     this.batch = '',
     double? grandTotal,
+    this.cancelledTotal = 0,
     this.couponCode,
     this.note = '',
     this.trackingNumber,
+    this.delivery,
     this.cancellable = false,
     this.vendorName = '',
     this.vendorId = 0,
@@ -893,7 +1136,29 @@ class Order {
   }) : grandTotal = grandTotal ?? subtotal + shipping + tax - discount;
 
   double get total => grandTotal;
-  int get itemCount => items.fold(0, (s, i) => s + i.qty);
+
+  /// The steps up to [status] count as reached even when the history has no
+  /// entry for them: the status is what the store goes by.
+  List<OrderStep> get steps {
+    DateTime? when(OrderStatus s) =>
+        s == OrderStatus.pending ? date : history.where((h) => h.status == s).lastOrNull?.date;
+    final at = OrderStatus.flow.indexOf(status);
+    return [
+      for (final (i, s) in OrderStatus.flow.indexed)
+        if (!status.isTerminal)
+          (status: s, date: i <= at ? when(s) : null, reached: i <= at, current: i == at)
+        else if (when(s) != null)
+          (status: s, date: when(s), reached: true, current: false),
+      if (status.isTerminal) (status: status, date: when(status), reached: true, current: true),
+    ];
+  }
+
+  /// Without cancelled items, unless the whole order was cancelled.
+  int get itemCount {
+    final live = items.where((i) => !i.cancelled);
+    return (live.isEmpty ? items : live).fold(0, (s, i) => s + i.qty);
+  }
+
   bool get canCancel => cancellable;
   bool get canRefund => status == OrderStatus.delivered && items.any((i) => i.canRefundItem);
   bool get canReview => status == OrderStatus.delivered && items.any((i) => i.canReviewItem);
@@ -901,15 +1166,28 @@ class Order {
   factory Order.fromJson(Map<String, dynamic> j) {
     final totals = asMap(j['totals']);
     final status = OrderStatus.fromLabel(asString(j['status']));
+    // an older server sends the total with the cancelled items still in it
+    final cancelledItems = totals.containsKey('cancelled') || status == OrderStatus.cancelled
+        ? 0.0
+        : asList(j['items'])
+              .map(asMap)
+              .where((i) => asString(i['status']).toLowerCase() == 'cancelled')
+              .fold(0.0, (s, i) => s + asDouble(i['total']));
     final shipment = asMap(j['shipment']);
     final methodCode = asString(j['payment_method']);
     final known = PaymentMethod.all.where((m) => m.id == methodCode).firstOrNull;
-    final history = asList(j['history']).map((h) {
-      final m = asMap(h);
-      final action = asString(m['action']);
-      return OrderHistory(historyStatus(action, status), asDate(m['date']) ?? DateTime.now(),
-          [action, plainText(asString(m['description']))].where((s) => s.isNotEmpty).join(' — '));
-    }).toList();
+    final history = <OrderHistory>[];
+    for (final m in asList(j['history']).map(asMap)) {
+      final note = plainText(asString(m['description']));
+      final step = historyStatus(asString(m['action']), note);
+      final at = asDate(m['date']);
+      if (step != null && at != null) history.add(OrderHistory(step, at, note));
+    }
+    // the orders list carries no history, only this date
+    final deliveredAt = asDate(j['delivered_at']);
+    if (deliveredAt != null && !history.any((h) => h.status == OrderStatus.delivered)) {
+      history.add(OrderHistory(OrderStatus.delivered, deliveredAt, ''));
+    }
     final date = asDate(j['date']) ?? DateTime.now();
 
     return Order(
@@ -931,11 +1209,13 @@ class Order {
       shipping: asDouble(totals['shipping']),
       discount: asDouble(totals['discount']),
       tax: asDouble(totals['tax']),
-      grandTotal: asDouble(totals['total']),
+      grandTotal: asDouble(totals['total']) - cancelledItems,
+      cancelledTotal: asDouble(totals['cancelled']) + cancelledItems,
       couponCode: j['coupon_code'] == null ? null : asString(j['coupon_code']),
       note: asString(j['note']),
+      delivery: shipment.isEmpty ? null : Delivery.fromJson(shipment),
       trackingNumber: shipment['tracking_id'] == null ? null : asString(shipment['tracking_id']),
-      history: history.isEmpty ? [OrderHistory(OrderStatus.pending, date, 'Order placed')] : history,
+      history: history,
       cancellable: j['can_cancel'] == true,
       vendorName: asString(asMap(j['vendor'])['name']),
       vendorId: asInt(asMap(j['vendor'])['id']),
@@ -968,6 +1248,20 @@ class RefundRequest {
   final DateTime date;
   final RefundStatus status;
   final int photoCount;
+
+  /// Set by the store when it decides; until then [amount] is the item's total.
+  final bool amountDecided;
+  final int quantity;
+  final bool withShipping;
+  final double shipping; // the item's shipping charge
+  final String paymentMethod;
+  final String adminNote;
+  final DateTime? processedAt;
+  final bool restocked;
+
+  /// Only from the details call: signed links that last an hour.
+  final List<String> photos;
+  final List<({String status, DateTime date})> history; // newest first
   const RefundRequest({
     required this.id,
     required this.orderCode,
@@ -978,7 +1272,21 @@ class RefundRequest {
     required this.date,
     required this.status,
     this.photoCount = 0,
+    this.amountDecided = false,
+    this.quantity = 1,
+    this.withShipping = false,
+    this.shipping = 0,
+    this.paymentMethod = '',
+    this.adminNote = '',
+    this.processedAt,
+    this.restocked = false,
+    this.photos = const [],
+    this.history = const [],
   });
+
+  /// The part of [amount] that is for the product itself.
+  double get itemAmount => withShipping ? (amount - shipping).clamp(0, amount).toDouble() : amount;
+  OrderItem? get item => items.isEmpty ? null : items.first;
 
   factory RefundRequest.fromJson(Map<String, dynamic> j) {
     final item = asMap(j['item']);
@@ -1008,6 +1316,19 @@ class RefundRequest {
       date: asDate(j['created_at']) ?? DateTime.now(),
       status: RefundStatus.fromLabel(asString(j['status'])),
       photoCount: asInt(j['photos_count']),
+      amountDecided: j['amount'] != null,
+      quantity: asInt(j['quantity'], asInt(item['quantity'], 1)),
+      withShipping: j['with_shipping'] == true,
+      shipping: asDouble(j['shipping']),
+      paymentMethod: asString(j['payment_method']),
+      adminNote: asString(j['admin_notes']),
+      processedAt: asDate(j['processed_at']),
+      restocked: j['restocked'] == true,
+      photos: asList(j['photos']).map(asString).where((u) => u.isNotEmpty).toList(),
+      history: [
+        for (final h in asList(j['history']).map(asMap))
+          if (asDate(h['date']) case final at?) (status: asString(h['status']), date: at),
+      ],
     );
   }
 }
@@ -1054,14 +1375,51 @@ class User {
 
 enum NotificationType { order, promo, system, message }
 
+/// The tabs of the notifications page. The server filters by [name] too, so a
+/// tab pages through its own notifications only.
+enum NotificationTab {
+  all('All'),
+  unread('Unread'),
+  orders('Orders'),
+  offers('Offers'),
+  messages('Messages');
+
+  final String label;
+  const NotificationTab(this.label);
+
+  bool matches(AppNotification n) => switch (this) {
+        all => true,
+        unread => !n.read,
+        orders => n.type == NotificationType.order,
+        offers => n.type == NotificationType.promo,
+        messages => n.type == NotificationType.message,
+      };
+}
+
+/// [unread] counts all of the customer's, not only this page's.
+typedef NotificationPage = ({List<AppNotification> items, bool more, int unread});
+
 class AppNotification {
   final String id;
   final String title;
   final String body;
   final DateTime date;
   final NotificationType type;
+  final String event; // the server's name for it: order.shipped, refund.updated…
+  final String url; // the page it leads to on the website
   bool read;
-  AppNotification({required this.id, required this.title, required this.body, required this.date, required this.type, this.read = false});
+  AppNotification({required this.id, required this.title, required this.body, required this.date, required this.type, this.event = '', this.url = '', this.read = false});
+
+  /// The order it is about; null when it is about something else.
+  String? get orderCode {
+    if (type != NotificationType.order || event.contains('refund.')) return null;
+    final fromUrl = Uri.tryParse(url)?.queryParameters['order_key'] ?? '';
+    if (fromUrl.isNotEmpty) return fromUrl;
+    return RegExp(r'#[A-Za-z0-9-]+').firstMatch(title)?.group(0);
+  }
+
+  /// The return it is about (the link's ?refund=); empty when unknown.
+  String get refundId => event.contains('refund.') ? Uri.tryParse(url)?.queryParameters['refund'] ?? '' : '';
 
   factory AppNotification.fromJson(Map<String, dynamic> j) {
     final type = asString(j['type']).toLowerCase();
@@ -1070,7 +1428,9 @@ class AppNotification {
       title: asString(j['title'], 'Notification'),
       body: asString(j['body']),
       date: asDate(j['created_at']) ?? DateTime.now(),
-      type: type.contains('order') || type.contains('refund') || type.contains('shipment')
+      event: type,
+      url: asString(j['url']),
+      type: type.contains('order') || type.contains('payment') || type.contains('refund') || type.contains('shipment')
           ? NotificationType.order
           : type.contains('message') || type.contains('conversation') || type.contains('ticket')
               ? NotificationType.message

@@ -60,9 +60,21 @@ class AuthProvider extends ChangeNotifier {
     _save();
   }
 
-  Future<void> socialLogin(String provider) async {
-    user = await _repo.socialLogin(provider);
+  /// Sends a sign-in code by SMS; returns the seconds until another may be asked for.
+  Future<int> sendOtp(String countryCode, String phone) => _repo.sendOtp(countryCode, phone.trim());
+
+  Future<void> loginWithOtp(String countryCode, String phone, String code) async {
+    user = await _repo.verifyOtp(countryCode, phone.trim(), code.trim());
     _save();
+  }
+
+  /// False when the customer closed the sign-in page.
+  Future<bool> socialLogin(String provider) async {
+    final signedIn = await _repo.socialLogin(provider);
+    if (signedIn == null) return false;
+    user = signedIn;
+    _save();
+    return true;
   }
 
   Future<void> updateProfile(User u) async {
@@ -75,6 +87,11 @@ class AuthProvider extends ChangeNotifier {
   Future<void> logout() async {
     user = null;
     _save();
+    try {
+      await _repo.setDeviceToken(null); // no more pushes to this phone
+    } on ApiException {
+      // offline: the next sign-in on this phone takes the token over
+    }
     await _repo.logout();
   }
 }

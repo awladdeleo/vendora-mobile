@@ -1,8 +1,11 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/config.dart';
+import '../core/theme.dart';
 import '../data/models.dart';
 import '../data/repository.dart';
 
@@ -12,7 +15,18 @@ class SettingsProvider extends ChangeNotifier {
 
   SettingsProvider(this._prefs, this._repo) {
     themeMode = ThemeMode.values[_prefs.getInt('themeMode') ?? 0];
-    // the backend decides (VENDOR_MODE / admin setting); this is the last known answer
+    // the store's colours, logo and name from the last /config, so the splash looks right at once
+    try {
+      final cached = _prefs.getString('storeTheme');
+      if (cached != null) storeColors = StoreTheme.fromJson(jsonDecode(cached) as Map<String, dynamic>);
+    } catch (_) {}
+    themePreset = _prefs.getString('themePreset') ?? '';
+    _applyColors();
+    storeName = _prefs.getString('storeName') ?? AppConfig.appName;
+    storeTagline = _prefs.getString('storeTagline') ?? AppConfig.tagline;
+    mobileLogo = _prefs.getString('mobileLogo') ?? '';
+    mobileHeaderLogo = _prefs.getString('mobileHeaderLogo') ?? '';
+    // the store decides (Settings > E-commerce on the website); this is the last known answer
     multiVendor = _prefs.getBool('multiVendor') ?? AppConfig.defaultMultiVendor;
     languageCode = _prefs.getString('language') ?? 'en';
     final code = _prefs.getString('currency') ?? Currency.all.first.code;
@@ -31,6 +45,18 @@ class SettingsProvider extends ChangeNotifier {
   /// Applies `GET /config`: vendor mode, currencies, languages, payment methods.
   void applyConfig(StoreConfig c) {
     store = c;
+    storeColors = c.theme;
+    _applyColors();
+    themeVersion++;
+    storeName = c.name;
+    storeTagline = c.tagline;
+    mobileLogo = c.mobileLogo;
+    mobileHeaderLogo = c.mobileHeaderLogo;
+    _prefs.setString('storeTheme', jsonEncode(c.theme.toJson()));
+    _prefs.setString('storeName', storeName);
+    _prefs.setString('storeTagline', storeTagline);
+    _prefs.setString('mobileLogo', mobileLogo);
+    _prefs.setString('mobileHeaderLogo', mobileHeaderLogo);
     multiVendor = c.multiVendor;
     _prefs.setBool('multiVendor', multiVendor);
     if (c.currencies.isNotEmpty) Currency.all = c.currencies;
@@ -45,6 +71,29 @@ class SettingsProvider extends ChangeNotifier {
     _buildFormatter();
     notifyListeners();
   }
+
+  /// Bumped when the colours change, so the app rebuilds its theme.
+  int themeVersion = 0;
+
+  /// The store's own colours (Appearance > Colours on the website).
+  StoreTheme storeColors = StoreTheme.fallback;
+
+  /// The colour set the customer picked; empty = the store's own.
+  late String themePreset;
+
+  void _applyColors() => AppColors.apply(ThemePreset.find(themePreset)?.theme ?? storeColors);
+
+  void setThemePreset(String id) {
+    themePreset = id;
+    _prefs.setString('themePreset', id);
+    _applyColors();
+    themeVersion++;
+    notifyListeners();
+  }
+  late String storeName;
+  late String storeTagline;
+  late String mobileLogo; // empty = the app's own logo (assets/logo.png)
+  late String mobileHeaderLogo; // empty = the app's mark and the store name
 
   late ThemeMode themeMode;
   late bool multiVendor;

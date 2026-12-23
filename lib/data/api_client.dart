@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -82,6 +83,34 @@ class ApiClient {
 
   Future<Map<String, dynamic>> delete(String path) => _send(() => _http.delete(uri(path), headers: _headers));
 
+  /// A form with pictures (multipart). [files]: the pictures of each field.
+  Future<Map<String, dynamic>> upload(String path, Map<String, String> fields, {Map<String, List<Uint8List>> files = const {}}) =>
+      _send(() async {
+        final req = http.MultipartRequest('POST', uri(path))
+          ..headers.addAll({..._headers}..remove('Content-Type'))
+          ..fields.addAll(fields);
+        files.forEach((field, pictures) {
+          for (final (i, bytes) in pictures.indexed) {
+            req.files.add(http.MultipartFile.fromBytes(field, bytes, filename: 'photo_${i + 1}.jpg'));
+          }
+        });
+        return http.Response.fromStream(await _http.send(req));
+      }, timeout: const Duration(seconds: 90));
+
+  /// A file the server sends as it is (the invoice PDF).
+  Future<Uint8List> bytes(String path) async {
+    http.Response res;
+    try {
+      res = await _http.get(uri(path), headers: {..._headers, 'Accept': 'application/pdf, application/json'}).timeout(const Duration(seconds: 60));
+    } on TimeoutException {
+      throw ApiException('The server took too long to answer. Please try again.');
+    } catch (_) {
+      throw ApiException('Can\'t reach the store. Check your internet connection.');
+    }
+    if (res.statusCode >= 200 && res.statusCode < 300) return res.bodyBytes;
+    throw ApiException(res.statusCode == 401 ? 'Please sign in again.' : 'Could not download the file (${res.statusCode}).', status: res.statusCode);
+  }
+
   /// Every page of a paginated list (`{data, meta: {last_page}}`).
   Future<List<dynamic>> all(String path, {Map<String, dynamic>? query, int perPage = 100, int maxPages = 20}) async {
     final out = <dynamic>[];
@@ -96,10 +125,10 @@ class ApiClient {
     return out;
   }
 
-  Future<Map<String, dynamic>> _send(Future<http.Response> Function() request) async {
+  Future<Map<String, dynamic>> _send(Future<http.Response> Function() request, {Duration timeout = _timeout}) async {
     http.Response res;
     try {
-      res = await request().timeout(_timeout);
+      res = await request().timeout(timeout);
     } on TimeoutException {
       throw ApiException('The server took too long to answer. Please try again.');
     } catch (_) {
@@ -153,6 +182,18 @@ class ApiClient {
     final u = Uri.parse(baseUrl);
     return '${u.scheme}://${u.host}${u.hasPort ? ':${u.port}' : ''}';
   }();
+
+  /// A page of the website itself (not the API).
+  Uri page(String path, [Map<String, String>? query]) => Uri.parse('$_origin/$path').replace(queryParameters: query);
+
+  /// A signed link (signed on its path only) moved to the host and scheme
+  /// the app talks to: the server behind a proxy may write http:// or
+  /// another host name, which Android would block or not reach.
+  String onServer(String url) {
+    final u = Uri.tryParse(url);
+    if (u == null || u.path.isEmpty) return url;
+    return '$_origin${u.path}${u.hasQuery ? '?${u.query}' : ''}';
+  }
 
   String _localMedia(String text) {
     final host = Uri.parse(baseUrl).host;

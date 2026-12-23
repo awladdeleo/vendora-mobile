@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vendora/core/theme.dart';
+import 'package:vendora/data/models.dart';
 import 'package:vendora/data/repository.dart';
 import 'package:vendora/screens/account/account_screen.dart';
 import 'package:vendora/screens/account/addresses_screen.dart';
@@ -35,6 +36,7 @@ import 'package:vendora/screens/wishlist/wishlist_screen.dart';
 import 'package:vendora/screens/cart/cart_screen.dart';
 import 'package:vendora/screens/category/categories_screen.dart';
 import 'package:vendora/screens/checkout/checkout_screen.dart';
+import 'package:vendora/screens/checkout/choose_payment_screen.dart';
 import 'package:vendora/screens/compare/compare_screen.dart';
 import 'package:vendora/screens/coupons/coupons_screen.dart';
 import 'package:vendora/screens/flash/flash_sale_screen.dart';
@@ -52,6 +54,9 @@ import 'package:vendora/state/catalog_provider.dart';
 import 'package:vendora/state/order_provider.dart';
 import 'package:vendora/state/settings_provider.dart';
 import 'package:vendora/state/wishlist_provider.dart';
+
+import 'package:vendora/widgets/home_skeleton.dart';
+import 'package:vendora/widgets/common.dart';
 
 import 'fake_api.dart';
 
@@ -118,8 +123,29 @@ void main() {
       await show(const CouponsScreen());
       await show(const CartScreen());
       await show(const CheckoutScreen());
+      await show(ChoosePaymentScreen(address: account.addresses.first));
       await show(const OrdersScreen());
       await show(OrderDetailScreen(order: o));
+      // two items delivered, one cancelled out of the order
+      final partial = Order.fromJson({
+        'key': '#E1, #E2', // not one order on the server: shown as given
+        'status': 'Delivered',
+        'payment_status': 'Paid',
+        'payment_method': 'cash on delivery',
+        'date': '2026-12-16T12:00:00Z',
+        'totals': {'items': 300, 'tax': 30, 'total': 220, 'cancelled': 110},
+        'items': [
+          {'key': 'A', 'name': 'Hammer', 'quantity': 1, 'price': 200, 'total': 220, 'status': 'Delivered', 'can_review': true, 'can_refund': true},
+          {'key': 'B', 'name': 'Cordless drill', 'quantity': 1, 'price': 100, 'total': 110, 'status': 'Cancelled', 'cancel_reason': 'stock out'},
+        ],
+      });
+      await show(OrderDetailScreen(key: UniqueKey(), order: partial));
+      await tester.scrollUntilVisible(find.text('stock out'), 200, scrollable: find.byType(Scrollable).first);
+      expect(find.text('Cancelled'), findsOneWidget);
+      expect(find.text('Review'), findsOneWidget, reason: 'only the delivered item');
+      await tester.scrollUntilVisible(find.text('Cancelled items'), 200, scrollable: find.byType(Scrollable).first);
+      await show(InvoiceScreen(key: UniqueKey(), order: partial));
+      expect(find.textContaining('Cancelled items'), findsOneWidget);
       await show(const AccountScreen());
       await show(const CompareScreen());
       await show(const MainShell());
@@ -150,6 +176,15 @@ void main() {
       await show(WriteReviewScreen(order: o, item: o.items.first));
       await show(PaymentScreen(order: o));
       await show(OrderSuccessScreen(order: o));
+      // loading skeletons
+      await show(const Scaffold(body: SkeletonList()));
+      await show(const Scaffold(body: SkeletonList(avatar: true, card: false)));
+      await show(const Scaffold(body: SkeletonGrid()));
+      await show(const Scaffold(body: CustomScrollView(slivers: [SkeletonGrid(count: 2, sliver: true)])));
+      await show(const Scaffold(body: SkeletonDetail()));
+      await show(const Scaffold(body: SkeletonChat()));
+      await show(const Scaffold(body: HomeSkeleton()));
+      await show(const Scaffold(body: SingleChildScrollView(child: SkeletonParagraph())));
       await tester.pumpWidget(const SizedBox()); // dispose timers
     });
   }

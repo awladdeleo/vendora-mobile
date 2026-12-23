@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../core/config.dart';
 import '../core/theme.dart';
 import '../core/utils.dart';
 import '../data/models.dart';
@@ -99,16 +100,20 @@ class _AddSheetState extends State<_AddSheet> {
       padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          AppImage(p.thumbnail, width: 92, height: 92, radius: 14, fit: BoxFit.contain, padding: const EdgeInsets.all(6)),
+          AppImage(p.thumbnail, width: 92 * ImageShapes.product, height: 92, radius: 14, fit: BoxFit.cover),
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(p.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.tt.titleSmall),
               const SizedBox(height: 6),
-              PriceRow(price: unit, original: p.originalPrice(options: _opts) > unit ? p.originalPrice(options: _opts) : null, fontSize: 18),
+              PriceRow(price: unit, original: p.originalPrice(options: _opts) > unit ? p.originalPrice(options: _opts) : null, fontSize: 15),
               const SizedBox(height: 4),
-              Text(p.lowStock ? 'Only ${p.stock} left!' : 'In stock: ${p.stock}',
-                  style: TextStyle(fontSize: 12, color: p.lowStock ? AppColors.danger : AppColors.success, fontWeight: FontWeight.w600)),
+              Builder(builder: (context) {
+                final n = p.variationFor(_opts)?.stock ?? p.stock;
+                final low = n <= 0 || (p.countShown(n) && n <= 10);
+                return Text(p.stockLabel(n),
+                    style: TextStyle(fontSize: 12, color: low ? AppColors.danger : AppColors.success, fontWeight: FontWeight.w600));
+              }),
             ]),
           ),
         ]),
@@ -132,11 +137,11 @@ class _AddSheetState extends State<_AddSheet> {
           Expanded(
             child: Text.rich(TextSpan(children: [
               TextSpan(text: 'Total  ', style: TextStyle(color: context.cs.onSurfaceVariant)),
-              TextSpan(text: context.money(unit * _qty), style: context.tt.titleLarge),
+              TextSpan(text: context.money(unit * _qty), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
             ])),
           ),
           SizedBox(
-            width: 180,
+            width: 150,
             child: FilledButton.icon(
               onPressed: () {
                 final cart = context.read<CartProvider>();
@@ -156,7 +161,7 @@ class _AddSheetState extends State<_AddSheet> {
                       action: SnackBarAction(label: 'VIEW', textColor: Colors.white, onPressed: () => parent.push(const CartScreen(standalone: true))));
                 }
               },
-              icon: Icon(widget.buyNow ? Icons.flash_on : Icons.add_shopping_cart, size: 20),
+              icon: Icon(widget.buyNow ? Icons.flash_on : Icons.add_shopping_cart),
               label: Text(widget.buyNow ? 'Buy now' : 'Add to cart'),
             ),
           ),

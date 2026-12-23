@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
+import 'core/push.dart';
 import 'data/api_client.dart';
 import 'data/repository.dart';
 import 'state/account_provider.dart';
@@ -16,6 +17,7 @@ import 'state/wishlist_provider.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
+  await Push.init();
 
   // The Laravel API (see AppConfig.apiBaseUrl / --dart-define=API_BASE_URL).
   final ShopRepository repo = ApiShopRepository(ApiClient(prefs));
